@@ -465,11 +465,11 @@ object JourneyPlanner {
 
         fun atStop(stop: Stop): Access {
             val along = project(stop.latitude, stop.longitude)?.along ?: 0.0
-            return Access(stop, along, RidePoint.STOP)
+            return Access(stop.copy(name = readable(stop.name)), along, RidePoint.STOP)
         }
 
         private fun onRoute(projection: Projection, nearest: StopDistance) = Access(
-            stop = Stop(nearest.stop.name, projection.point.latitude, projection.point.longitude),
+            stop = Stop(readable(nearest.stop.name), projection.point.latitude, projection.point.longitude),
             along = projection.along,
             kind = if (nearest.meters <= NEAR_STOP_METERS) RidePoint.NEAR_STOP else RidePoint.ON_ROUTE
         )
@@ -659,6 +659,12 @@ object JourneyPlanner {
 
     private fun distance(lat1: Double, lon1: Double, lat2: Double, lon2: Double) =
         NearbyRoutes.distanceMeters(lat1, lon1, lat2, lon2)
+
+    /** El nombre de un paradero para leerlo: sin «Salida:», «Llegada:» ni el número de los repetidos. */
+    private fun readable(name: String): String =
+        name.removePrefix("Salida: ").removePrefix("Llegada: ").replace(REPEAT_NUMBER, "")
+
+    private val REPEAT_NUMBER = Regex(""" \(\d+\)$""")
 
     private const val METERS_PER_DEGREE_LAT = 110_540.0
     private const val METERS_PER_DEGREE_LON = 111_320.0

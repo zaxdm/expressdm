@@ -34,6 +34,9 @@ val googleWebClientId: String = localProperties.getProperty("GOOGLE_WEB_CLIENT_I
 /** Correo de soporte. Si estÃ¡ vacÃ­o, la pantalla de Soporte no ofrece contacto. */
 val supportEmail: String = localProperties.getProperty("SUPPORT_EMAIL", "").trim()
 
+/** Clave de Google solo para saber si un punto tiene fotos de la calle. Vacía: no se pregunta. */
+val streetViewKey: String = localProperties.getProperty("STREET_VIEW_KEY", "").trim()
+
 /**
  * La web de Subo. Los enlaces que se comparten apuntan a ella y, con la app
  * instalada, se abren en la app. No es un secreto; se puede cambiar con WEB_URL
@@ -61,6 +64,7 @@ android {
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
         buildConfigField("String", "SUPPORT_EMAIL", "\"$supportEmail\"")
         buildConfigField("String", "WEB_URL", "\"$webUrl\"")
+        buildConfigField("String", "STREET_VIEW_KEY", "\"$streetViewKey\"")
         manifestPlaceholders["webHost"] = webUrl.substringAfter("://").substringBefore('/')
     }
 

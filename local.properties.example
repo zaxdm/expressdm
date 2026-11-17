@@ -21,3 +21,7 @@ GOOGLE_WEB_CLIENT_ID=
 # Web de Subo, a la que apuntan los enlaces de "Compartir" (opcional: ya trae
 # la de Cloudflare). Sin barra final.
 # WEB_URL=https://tudominio.pe
+
+# Clave de Google limitada a esta app (paquete y SHA-1), con la Street View Static API:
+# solo para avisar cuando un punto no tiene fotos de la calle. Vacía: no se pregunta.
+STREET_VIEW_KEY=

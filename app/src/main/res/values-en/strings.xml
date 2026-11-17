@@ -74,6 +74,7 @@
     <string name="my_location">My location</string>
     <string name="street_view">Street view</string>
     <string name="street_view_close">Close street view</string>
+    <string name="street_view_no_photos">There are no street photos at this point. Try tapping another street.</string>
     <string name="street_view_hint">Tap the map to see another street</string>
     <string name="street_view_failed">Street view could not be loaded. Check your connection.</string>
     <!-- Con un destino elegido: las acciones del viaje y guardar el lugar -->
@@ -102,6 +103,8 @@
     <string name="fare_format">S/ %.2f</string>
     <string name="empty_routes">No routes to show</string>
     <string name="empty_favorites">This fills itself: the routes you check most will show up here.</string>
+    <string name="route_needs_location">To see the route, let Subo use your location so we can tell you how to get there from where you are.</string>
+    <string name="route_waiting_location">Finding where you are. You can open the route in a few seconds.</string>
     <string name="route_stops">Where it goes</string>
     <string name="route_schedule">Hours</string>
     <string name="route_fare">Fare</string>

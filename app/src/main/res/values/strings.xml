@@ -72,6 +72,7 @@
     <string name="my_location">Mi ubicación</string>
     <string name="street_view">Ver calle</string>
     <string name="street_view_close">Cerrar la vista de calle</string>
+    <string name="street_view_no_photos">No hay fotos de la calle en este punto. Prueba tocando otra calle.</string>
     <string name="street_view_hint">Toca el mapa para ver otra calle</string>
     <string name="street_view_failed">No se pudo cargar la vista de calle. Revisa tu conexión.</string>
     <!-- Con un destino elegido: las acciones del viaje y guardar el lugar -->
@@ -100,6 +101,8 @@
     <string name="fare_format">S/ %.2f</string>
     <string name="empty_routes">No hay rutas para mostrar</string>
     <string name="empty_favorites">Se llenan solas: las rutas que más consultes aparecerán aquí.</string>
+    <string name="route_needs_location">Para ver la ruta, permite que Subo use tu ubicación: así te decimos cómo llegar desde donde estás.</string>
+    <string name="route_waiting_location">Estamos buscando dónde estás. En unos segundos podrás abrir la ruta.</string>
     <string name="route_stops">Por dónde pasa</string>
     <string name="route_schedule">Horario</string>
     <string name="route_fare">Pasaje</string>

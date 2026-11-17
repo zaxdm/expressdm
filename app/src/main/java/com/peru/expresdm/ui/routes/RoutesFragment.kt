@@ -75,6 +75,7 @@ import com.peru.expresdm.data.Premium
 import com.peru.expresdm.ui.account.PremiumSheet
 import com.peru.expresdm.data.SharedLink
 import com.peru.expresdm.data.Stop
+import com.peru.expresdm.data.StreetPhotos
 import com.peru.expresdm.data.StreetRouter
 import com.peru.expresdm.data.UserPosition
 import com.peru.expresdm.databinding.FragmentRoutesBinding
@@ -693,8 +694,24 @@ class RoutesFragment : Fragment() {
         val point = marked?.toGeoPoint()
             ?: visibleBand()?.let { map.projection.fromPixels(map.width / 2, it.center) }
             ?: map.mapCenter
-        showStreet(GeoPoint(point.latitude, point.longitude))
-        showLongMessage(getString(R.string.street_view_hint))
+        requestStreet(GeoPoint(point.latitude, point.longitude), showHint = true)
+    }
+
+    /**
+     * Pide la calle de [point], pero antes pregunta si ahí hay fotos: si no, lo
+     * dice en un aviso y no abre (ni cambia) la vista de calle.
+     */
+    private fun requestStreet(point: GeoPoint, showHint: Boolean = false) {
+        val context = requireContext().applicationContext
+        viewLifecycleOwner.lifecycleScope.launch {
+            if (!StreetPhotos.available(context, point.latitude, point.longitude)) {
+                showMessage(getString(R.string.street_view_no_photos))
+                return@launch
+            }
+            if (_binding == null) return@launch
+            showStreet(point)
+            if (showHint) showLongMessage(getString(R.string.street_view_hint))
+        }
     }
 
     /** Enseña arriba la calle de [point] y lleva el mapa, debajo, a ese punto. */
@@ -1415,7 +1432,33 @@ class RoutesFragment : Fragment() {
 
     private fun selectRoute(route: BusRoute) {
         hideKeyboard()
-        viewModel.selectRoute(route.id)
+        openRouteIfLocated(route.id)
+    }
+
+    /**
+     * Una ruta solo se abre sabiendo dónde está el usuario: Subo enseña cómo
+     * llegar desde ahí. Sin ubicación se explica, se pide el permiso o se
+     * mandan los ajustes del GPS, y la ruta no se abre.
+     */
+    private fun openRouteIfLocated(routeId: String) {
+        if (lastState?.user != null) {
+            viewModel.selectRoute(routeId)
+            return
+        }
+        val context = requireContext()
+        when {
+            !context.hasAnyLocationPermission() -> {
+                showLongMessage(getString(R.string.route_needs_location))
+                askForLocation()
+            }
+
+            !context.isLocationEnabled() -> {
+                showLongMessage(getString(R.string.route_needs_location))
+                startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+            }
+
+            else -> showLongMessage(getString(R.string.route_waiting_location))
+        }
     }
 
     /** Traza la ruta elegida por sus calles y el camino a pie hasta la parada. */
@@ -2499,7 +2542,7 @@ class RoutesFragment : Fragment() {
     private fun onMapTapped(point: GeoPoint) {
         // Con la calle abierta, tocar el mapa es pedir la calle de ese punto.
         if (streetPane?.isOpen == true) {
-            showStreet(point)
+            requestStreet(point)
             return
         }
         savingFavorite?.let { kind ->
@@ -2814,7 +2857,7 @@ class RoutesFragment : Fragment() {
                     MapRouteRequests.pending.collect { routeId ->
                         if (routeId != null) {
                             MapRouteRequests.consume()
-                            viewModel.selectRoute(routeId)
+                            openRouteIfLocated(routeId)
                         }
                     }
                 }
@@ -2846,7 +2889,7 @@ class RoutesFragment : Fragment() {
         if (streetPane?.isOpen == true && place != null &&
             place != (previous?.search as? PlaceSearchState.Chosen)?.place
         ) {
-            showStreet(GeoPoint(place.latitude, place.longitude))
+            requestStreet(GeoPoint(place.latitude, place.longitude))
         }
 
         val selected = state.selected
