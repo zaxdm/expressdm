@@ -663,6 +663,7 @@
     <string name="voice_ask">Preguntar hablando</string>
     <string name="voice_stop">Dejar de escuchar</string>
     <string name="voice_listening">Te escucho…</string>
+    <string name="voice_island_speaking">Subo te responde</string>
     <string name="voice_failed">No pude escucharte. Revisa tu conexión e inténtalo de nuevo.</string>
     <string name="voice_unavailable">Este teléfono no tiene reconocimiento de voz</string>
     <string name="voice_needs_microphone">Para hablarle a Subo hace falta el permiso del micrófono</string>

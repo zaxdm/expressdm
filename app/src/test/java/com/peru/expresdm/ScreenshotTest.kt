@@ -390,23 +390,22 @@ class ScreenshotTest {
         }
     }
 
-    /** La esfera de la voz: pequeña sobre el mapa y en una franja dentro del asistente. */
+    /** La isla de la voz: la pastilla negra de arriba, sobre el mapa y sobre el asistente. */
     @Test
     @Config(qualifiers = "es-rPE-w411dp-h891dp-xhdpi")
-    fun `captura la esfera de la voz`() {
+    fun `captura la isla de la voz`() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
-                activity.findViewById<android.widget.TextView>(R.id.voiceBarText).setText(R.string.voice_prompt)
-                activity.findViewById<VoiceOrbView>(R.id.voiceBarOrb).apply {
-                    compact = true
-                    mode = VoiceOrbView.Mode.SPEAKING
-                }
-                activity.findViewById<View>(R.id.voiceBar).visibility = View.VISIBLE
+                val island = com.peru.expresdm.voice.VoiceIsland.of(activity)
+                island.show(this, VoiceOrbView.Mode.SPEAKING, activity.getString(R.string.voice_prompt)) {}
+                shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(600))
                 capture(activity, "18-voz-en-el-mapa")
 
+                island.hide(this)
                 activity.findViewById<View>(R.id.assistantTab).performClick()
                 idle()
-                activity.findViewById<View>(R.id.voiceOrb).visibility = View.VISIBLE
+                island.show(this, VoiceOrbView.Mode.LISTENING, activity.getString(R.string.voice_listening)) {}
+                shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(600))
                 capture(activity, "19-voz-en-el-asistente")
             }
         }

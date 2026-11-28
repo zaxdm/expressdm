@@ -663,6 +663,7 @@
     <string name="voice_ask">Ask by voice</string>
     <string name="voice_stop">Stop listening</string>
     <string name="voice_listening">Listening…</string>
+    <string name="voice_island_speaking">Subo is answering</string>
     <string name="voice_failed">I could not hear you. Check your connection and try again.</string>
     <string name="voice_unavailable">This phone has no speech recognition</string>
     <string name="voice_needs_microphone">Talking to Subo needs the microphone permission</string>

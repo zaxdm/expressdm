@@ -216,7 +216,9 @@ class MainActivity : AppCompatActivity() {
     /** Deja libres la barra de estado y la de gestos. */
     private fun applyWindowInsets() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            // Aunque la isla de la voz esconda la barra de estado, su hueco se
+            // respeta: así la pantalla no salta cuando aparece o se va.
+            val bars = insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.systemBars())
             view.updatePadding(top = bars.top, left = bars.left, right = bars.right)
             binding.bottomNav.updatePadding(bottom = bars.bottom)
             insets

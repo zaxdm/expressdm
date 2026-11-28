@@ -31,6 +31,7 @@ import com.peru.expresdm.voice.Speaker
 import com.peru.expresdm.voice.VoiceCommand
 import com.peru.expresdm.voice.VoiceCommands
 import com.peru.expresdm.voice.VoiceInput
+import com.peru.expresdm.voice.VoiceIsland
 import com.peru.expresdm.voice.VoiceOrbView
 import kotlinx.coroutines.launch
 
@@ -201,7 +202,7 @@ class AssistantSheet : Fragment() {
         val input = voiceInput ?: VoiceInput(context).also { voiceInput = it }
         input.listen(
             onPartial = { heard -> _binding?.messageInput?.setText(heard) },
-            onLevel = { level -> _binding?.voiceOrb?.setLevel(level) }
+            onLevel = { level -> island()?.setLevel(level) }
         ) { text, failed ->
             val binding = _binding ?: return@listen
             renderListening(false)
@@ -240,17 +241,30 @@ class AssistantSheet : Fragment() {
         renderListening(false)
     }
 
-    /** La esfera se ve mientras hay voz: escuchando, pensando una pregunta hablada o contestándola. */
+    /**
+     * La isla de la voz, arriba al centro, se ve mientras hay voz: escuchando,
+     * pensando una pregunta hablada o contestándola. Lo dicho ya queda en el chat.
+     */
     private fun renderOrb(listening: Boolean) {
-        val binding = _binding ?: return
+        if (_binding == null) return
+        val island = island() ?: return
         val thinking = viewModel.isThinking.value && viewModel.lastAskedByVoice
-        binding.voiceOrb.isVisible = listening || speaking || thinking
-        binding.voiceOrb.mode = when {
-            listening -> VoiceOrbView.Mode.LISTENING
-            speaking -> VoiceOrbView.Mode.SPEAKING
-            else -> VoiceOrbView.Mode.THINKING
+        if (!(listening || speaking || thinking)) {
+            island.hide(this)
+            return
+        }
+        val (mode, label) = when {
+            listening -> VoiceOrbView.Mode.LISTENING to R.string.voice_listening
+            speaking -> VoiceOrbView.Mode.SPEAKING to R.string.voice_island_speaking
+            else -> VoiceOrbView.Mode.THINKING to R.string.assistant_thinking
+        }
+        island.show(this, mode, getString(label)) {
+            stopVoice()
+            island.hide(this)
         }
     }
+
+    private fun island(): VoiceIsland? = activity?.let { VoiceIsland.of(it) }
 
     private fun renderListening(listening: Boolean) {
         val binding = _binding ?: return
@@ -287,7 +301,7 @@ class AssistantSheet : Fragment() {
             context,
             message.text,
             asAlarm = false,
-            onWord = { _binding?.voiceOrb?.pulse() }
+            onWord = { island()?.pulse() }
         ) {
             speaking = false
             renderOrb(listening = false)
@@ -348,6 +362,7 @@ class AssistantSheet : Fragment() {
     }
 
     override fun onDestroyView() {
+        island()?.hide(this)
         voiceInput?.release()
         voiceInput = null
         Speaker.stop()

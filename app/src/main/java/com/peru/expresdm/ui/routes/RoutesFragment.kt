@@ -89,6 +89,7 @@ import com.peru.expresdm.voice.Speaker
 import com.peru.expresdm.voice.VoiceCommand
 import com.peru.expresdm.voice.VoiceCommands
 import com.peru.expresdm.voice.VoiceInput
+import com.peru.expresdm.voice.VoiceIsland
 import com.peru.expresdm.voice.VoiceOrbView
 import com.peru.expresdm.voice.VoiceWake
 import com.peru.expresdm.tracking.RecorderState
@@ -322,7 +323,7 @@ class RoutesFragment : Fragment() {
             onHearing = { soFar ->
                 showVoiceBar(VoiceOrbView.Mode.LISTENING, soFar.ifBlank { getString(R.string.voice_listening) })
             },
-            onLevel = { level -> _binding?.voiceBarOrb?.setLevel(level) },
+            onLevel = { level -> island()?.setLevel(level) },
             onWake = { said -> if (isResumed && !childFragmentManager.isStateSaved) onWake(said) else endMapVoice() }
         ).also { voiceWake = it }
         wake.start()
@@ -342,22 +343,25 @@ class RoutesFragment : Fragment() {
      */
     private fun showVoiceBar(mode: VoiceOrbView.Mode, text: String, timeoutMs: Long = VOICE_BAR_TIMEOUT_MS) {
         val binding = _binding ?: return
+        val island = island() ?: return
         voiceTalking = true
-        binding.voiceBarOrb.mode = mode
-        binding.voiceBarText.text = text
-        binding.voiceBar.isVisible = true
-        binding.voiceBar.removeCallbacks(hideVoiceBar)
-        binding.voiceBar.postDelayed(hideVoiceBar, timeoutMs)
+        island.show(this, mode, text) {
+            Speaker.stop()
+            endMapVoice()
+        }
+        binding.root.removeCallbacks(hideVoiceBar)
+        binding.root.postDelayed(hideVoiceBar, timeoutMs)
     }
+
+    /** La isla flotante de la voz, arriba al centro: la misma que usa el asistente. */
+    private fun island(): VoiceIsland? = activity?.let { VoiceIsland.of(it) }
 
     /** Termina la conversación hablada del mapa y quita la esfera. */
     private fun endMapVoice() {
         voiceTalking = false
         mapVoice?.cancel()
-        _binding?.voiceBar?.let { bar ->
-            bar.removeCallbacks(hideVoiceBar)
-            bar.isVisible = false
-        }
+        _binding?.root?.removeCallbacks(hideVoiceBar)
+        island()?.hide(this)
     }
 
     /** Se dijo «Subo»: con una frase detrás se cumple; a secas, Subo pregunta a dónde se va. */
@@ -378,7 +382,7 @@ class RoutesFragment : Fragment() {
             requireContext(),
             question,
             asAlarm = false,
-            onWord = { _binding?.voiceBarOrb?.pulse() }
+            onWord = { island()?.pulse() }
         ) {
             if (_binding != null && isResumed && voiceTalking) listenOnMap(answering = true) else endMapVoice()
         }
@@ -392,8 +396,8 @@ class RoutesFragment : Fragment() {
         val input = mapVoice ?: VoiceInput(requireContext()).also { mapVoice = it }
         showVoiceBar(VoiceOrbView.Mode.LISTENING, getString(R.string.voice_listening))
         input.listen(
-            onPartial = { heard -> _binding?.voiceBarText?.text = heard },
-            onLevel = { level -> _binding?.voiceBarOrb?.setLevel(level) }
+            onPartial = { heard -> island()?.setText(heard) },
+            onLevel = { level -> island()?.setLevel(level) }
         ) { text, failed ->
             if (_binding == null) return@listen
             endMapVoice()
@@ -463,7 +467,7 @@ class RoutesFragment : Fragment() {
             requireContext(),
             text,
             asAlarm = false,
-            onWord = { _binding?.voiceBarOrb?.pulse() }
+            onWord = { island()?.pulse() }
         ) {
             if (offersArrival && _binding != null && isResumed && voiceTalking &&
                 VoiceInput.canListen(requireContext())
@@ -472,9 +476,9 @@ class RoutesFragment : Fragment() {
                 return@speak
             }
             // Se queda un momento más, para acabar de leerlo.
-            _binding?.voiceBar?.let { bar ->
-                bar.removeCallbacks(hideVoiceBar)
-                bar.postDelayed(hideVoiceBar, VOICE_BAR_LINGER_MS)
+            _binding?.root?.let { root ->
+                root.removeCallbacks(hideVoiceBar)
+                root.postDelayed(hideVoiceBar, VOICE_BAR_LINGER_MS)
             }
         }
     }
@@ -566,11 +570,6 @@ class RoutesFragment : Fragment() {
         binding.routePanel.isNestedScrollingEnabled = false
 
         binding.fabMyLocation.setOnClickListener { centerOnUser() }
-        binding.voiceBarOrb.compact = true
-        binding.btnCloseVoice.setOnClickListener {
-            Speaker.stop()
-            endMapVoice()
-        }
         // La pestaña Asistente de la barra de abajo pide abrirlo aquí, sobre el mapa.
         parentFragmentManager.setFragmentResultListener(REQUEST_OPEN_ASSISTANT, viewLifecycleOwner) { _, _ ->
             AssistantSheet.show(childFragmentManager)
@@ -3037,7 +3036,7 @@ class RoutesFragment : Fragment() {
         mapVoice?.release()
         mapVoice = null
         _binding?.let { b ->
-            b.voiceBar.removeCallbacks(hideVoiceBar)
+            b.root.removeCallbacks(hideVoiceBar)
             b.recordingDot.clearAnimation()
             val center = b.mapView.mapCenter
             viewModel.camera = MapCamera(
