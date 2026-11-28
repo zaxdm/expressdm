@@ -92,6 +92,29 @@ object MapMarkers {
         return BitmapDrawable(context.resources, bitmap)
     }
 
+    /**
+     * Inicio o final de una ruta en el mapa. El inicio es un círculo lleno del
+     * color de la ruta; el final lleva además un punto blanco dentro, como una
+     * diana, para distinguirlos sin números.
+     */
+    fun routeEnd(context: Context, @ColorInt color: Int, isEnd: Boolean): Drawable {
+        val density = context.resources.displayMetrics.density
+        val size = (26f * density).roundToInt()
+        val center = size / 2f
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        paint.color = Color.WHITE
+        canvas.drawCircle(center, center, center, paint)
+        paint.color = color
+        canvas.drawCircle(center, center, center - 3f * density, paint)
+        if (isEnd) {
+            paint.color = Color.WHITE
+            canvas.drawCircle(center, center, center * 0.36f, paint)
+        }
+        return BitmapDrawable(context.resources, bitmap)
+    }
+
     /** Alerta: círculo del color de su tipo con el icono dentro y un halo suave. */
     fun alert(context: Context, @DrawableRes icon: Int, @ColorInt color: Int): Drawable =
         iconBadge(context, icon, color, diameterDp = 36f, haloAlpha = 70)

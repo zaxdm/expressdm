@@ -1487,10 +1487,11 @@ class RoutesFragment : Fragment() {
         val stops = selected.route.stops
         // Donde sube el usuario: una referencia o cualquier punto de la calle por la que pasa.
         val boarding = selected.boarding?.boarding
-        stops.forEachIndexed { index, stop ->
-            if (stop == boarding) return@forEachIndexed
-            val style = if (index == 0 || index == stops.lastIndex) StopMarkerStyle.ENDPOINT else StopMarkerStyle.NORMAL
-            layer.add(stopMarker(map, stop, index, color, style))
+        // Solo el inicio y el final: las paradas de en medio llenaban el mapa
+        // de números. La línea sigue pasando por todas.
+        listOfNotNull(stops.firstOrNull(), stops.lastOrNull().takeIf { stops.size > 1 }).forEach { stop ->
+            if (stop == boarding) return@forEach
+            layer.add(endpointMarker(map, stop, isEnd = stop === stops.last() && stops.size > 1, color = color))
         }
         // Al final para que quede encima.
         if (boarding != null) {
@@ -1499,6 +1500,17 @@ class RoutesFragment : Fragment() {
 
         map.invalidate()
     }
+
+    private fun endpointMarker(map: MapView, stop: Stop, isEnd: Boolean, @ColorInt color: Int) =
+        Marker(map).apply {
+            position = GeoPoint(stop.latitude, stop.longitude)
+            icon = MapMarkers.routeEnd(requireContext(), color, isEnd)
+            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+            setOnMarkerClickListener { _, _ ->
+                showMessage(getString(R.string.stop_marker, stop.name))
+                true
+            }
+        }
 
     private fun stopMarker(map: MapView, stop: Stop, index: Int, @ColorInt color: Int, style: StopMarkerStyle) =
         Marker(map).apply {
