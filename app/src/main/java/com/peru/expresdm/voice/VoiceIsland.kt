@@ -47,7 +47,7 @@ class VoiceIsland private constructor(activity: Activity) {
     init {
         orb.compact = true
         root.isVisible = false
-        // Las medidas salen del XML (40 dp de alto); aquí solo dónde va.
+        // Las medidas salen del XML (44 dp de alto); aquí solo dónde va.
         val params = root.layoutParams as FrameLayout.LayoutParams
         params.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
         host.addView(root, params)
@@ -108,7 +108,7 @@ class VoiceIsland private constructor(activity: Activity) {
     private fun placeInStatusBar() {
         val status = ViewCompat.getRootWindowInsets(host)
             ?.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.statusBars())?.top ?: 0
-        val height = root.layoutParams.height.takeIf { it > 0 } ?: (40 * density).toInt()
+        val height = root.layoutParams.height.takeIf { it > 0 } ?: (44 * density).toInt()
         val gap = (3 * density).toInt()
         val wanted = maxOf(gap, (status - height) / 2)
         val params = root.layoutParams as FrameLayout.LayoutParams

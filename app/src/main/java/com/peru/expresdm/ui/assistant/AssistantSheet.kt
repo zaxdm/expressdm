@@ -202,7 +202,8 @@ class AssistantSheet : Fragment() {
         val input = voiceInput ?: VoiceInput(context).also { voiceInput = it }
         input.listen(
             onPartial = { heard -> _binding?.messageInput?.setText(heard) },
-            onLevel = { level -> island()?.setLevel(level) }
+            onLevel = { level -> island()?.setLevel(level) },
+            patienceMs = VoiceInput.PATIENCE_MS
         ) { text, failed ->
             val binding = _binding ?: return@listen
             renderListening(false)

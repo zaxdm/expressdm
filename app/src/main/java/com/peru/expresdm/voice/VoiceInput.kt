@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
@@ -45,14 +46,23 @@ class VoiceInput(context: Context) {
      *
      * Con [shortPhrases] se le pide al teléfono que espere frases cortas, como
      * las de una búsqueda: una sola palabra suelta se entiende mejor así.
+     *
+     * El teléfono se rinde si no oye nada en uno o dos segundos. Con
+     * [patienceMs] se le vuelve a pedir que escuche, sin que se note, hasta que
+     * pase ese tiempo: a la gente le cuesta un momento empezar a hablar.
      */
     fun listen(
         onPartial: (String) -> Unit = {},
         onLevel: (Float) -> Unit = {},
         pick: (List<String>) -> String? = { it.firstOrNull() },
         shortPhrases: Boolean = false,
+        patienceMs: Long = 0L,
         onResult: (text: String?, failed: Boolean) -> Unit
-    ) = start(onPartial, onLevel, pick, shortPhrases, onResult, retries = CONNECTION_RETRIES)
+    ) = start(
+        onPartial, onLevel, pick, shortPhrases, onResult,
+        retries = CONNECTION_RETRIES,
+        patientUntil = SystemClock.uptimeMillis() + patienceMs
+    )
 
     private fun start(
         onPartial: (String) -> Unit,
@@ -60,7 +70,8 @@ class VoiceInput(context: Context) {
         pick: (List<String>) -> String?,
         shortPhrases: Boolean,
         onResult: (text: String?, failed: Boolean) -> Unit,
-        retries: Int
+        retries: Int,
+        patientUntil: Long
     ) {
         // Cada escucha tiene su número: lo que llegue de una anterior se ignora.
         val mine = ++session
@@ -100,6 +111,15 @@ class VoiceInput(context: Context) {
             override fun onError(error: Int) {
                 if (mine != session) return
                 when {
+                    // No oyó a nadie, pero aún hay paciencia: vuelve a escuchar.
+                    (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) &&
+                        SystemClock.uptimeMillis() < patientUntil -> {
+                        val again = ++session
+                        handler.post {
+                            if (again == session) start(onPartial, onLevel, pick, shortPhrases, onResult, retries, patientUntil)
+                        }
+                    }
+
                     error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT ->
                         deliver(null, false)
 
@@ -111,7 +131,9 @@ class VoiceInput(context: Context) {
                         destroy()
                         val retry = ++session
                         handler.postDelayed({
-                            if (retry == session) start(onPartial, onLevel, pick, shortPhrases, onResult, retries - 1)
+                            if (retry == session) {
+                                start(onPartial, onLevel, pick, shortPhrases, onResult, retries - 1, patientUntil)
+                            }
                         }, RETRY_DELAY_MS)
                     }
 
@@ -201,6 +223,9 @@ class VoiceInput(context: Context) {
         private const val CONNECTION_RETRIES = 2
         private const val MAX_ALTERNATIVES = 5
         private const val RETRY_DELAY_MS = 300L
+
+        /** Lo que se espera a que el usuario empiece a hablar tras tocar el micrófono o llamar a Subo. */
+        const val PATIENCE_MS = 8_000L
 
         /** El teléfono tiene reconocimiento de voz (casi todos, con la app de Google). */
         fun isAvailable(context: Context): Boolean = try {

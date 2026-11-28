@@ -397,7 +397,8 @@ class RoutesFragment : Fragment() {
         showVoiceBar(VoiceOrbView.Mode.LISTENING, getString(R.string.voice_listening))
         input.listen(
             onPartial = { heard -> island()?.setText(heard) },
-            onLevel = { level -> island()?.setLevel(level) }
+            onLevel = { level -> island()?.setLevel(level) },
+            patienceMs = VoiceInput.PATIENCE_MS
         ) { text, failed ->
             if (_binding == null) return@listen
             endMapVoice()
