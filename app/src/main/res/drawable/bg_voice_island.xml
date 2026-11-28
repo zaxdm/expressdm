@@ -2,5 +2,5 @@
 <!-- La isla de la voz: negro puro y bordes del todo redondos, como una pastilla. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="#000000" />
-    <corners android:radius="17dp" />
+    <corners android:radius="20dp" />
 </shape>

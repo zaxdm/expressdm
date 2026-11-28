@@ -8,20 +8,20 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/voiceIsland"
     android:layout_width="wrap_content"
-    android:layout_height="34dp"
+    android:layout_height="40dp"
     android:animateLayoutChanges="true"
     android:background="@drawable/bg_voice_island"
     android:elevation="10dp"
     android:gravity="center_vertical"
-    android:minWidth="120dp"
+    android:minWidth="140dp"
     android:orientation="horizontal"
-    android:paddingStart="5dp"
+    android:paddingStart="6dp"
     android:paddingEnd="3dp">
 
     <com.peru.expresdm.voice.VoiceOrbView
         android:id="@+id/voiceIslandOrb"
-        android:layout_width="28dp"
-        android:layout_height="28dp"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
         android:importantForAccessibility="no" />
 
     <TextView
@@ -30,18 +30,18 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:accessibilityLiveRegion="polite"
-        android:maxWidth="210dp"
+        android:maxWidth="230dp"
         android:paddingStart="8dp"
         android:paddingEnd="4dp"
         android:singleLine="true"
         android:textColor="@color/voice_stage_text"
-        android:textSize="13sp"
+        android:textSize="14sp"
         tools:text="Te escucho…" />
 
     <ImageButton
         android:id="@+id/voiceIslandClose"
-        android:layout_width="30dp"
-        android:layout_height="30dp"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/voice_stop"
         android:padding="8dp"
