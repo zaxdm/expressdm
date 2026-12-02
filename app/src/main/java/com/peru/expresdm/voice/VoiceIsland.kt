@@ -130,11 +130,20 @@ class VoiceIsland private constructor(activity: Activity) {
     }
 
     companion object {
-        /** La isla de esta ventana; se crea la primera vez. */
+        /**
+         * La isla de esta ventana; se crea la primera vez.
+         *
+         * Al cambiar el tema (o el idioma) Android recrea la actividad pero
+         * reutiliza la misma DecorView, a la que le quita todas sus hijas: la
+         * isla guardada en la etiqueta seguiría ahí con la pastilla suelta, y
+         * solo se escondería la barra de estado. Por eso, si la guardada ya no
+         * está montada en esta ventana, se hace una nueva.
+         */
         fun of(activity: Activity): VoiceIsland {
             val decor = activity.window.decorView
-            return decor.getTag(R.id.voiceIsland) as? VoiceIsland
-                ?: VoiceIsland(activity).also { decor.setTag(R.id.voiceIsland, it) }
+            val saved = decor.getTag(R.id.voiceIsland) as? VoiceIsland
+            if (saved != null && saved.root.parent === decor && saved.window === activity.window) return saved
+            return VoiceIsland(activity).also { decor.setTag(R.id.voiceIsland, it) }
         }
     }
 }
