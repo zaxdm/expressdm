@@ -92,6 +92,7 @@ import com.peru.expresdm.voice.VoiceInput
 import com.peru.expresdm.voice.VoiceIsland
 import com.peru.expresdm.voice.VoiceOrbView
 import com.peru.expresdm.voice.VoiceWake
+import com.peru.expresdm.widget.Widgets
 import com.peru.expresdm.tracking.RecorderState
 import com.peru.expresdm.tracking.RecorderStatus
 import com.peru.expresdm.tracking.RouteRecorderService
@@ -574,6 +575,10 @@ class RoutesFragment : Fragment() {
         // La pestaña Asistente de la barra de abajo pide abrirlo aquí, sobre el mapa.
         parentFragmentManager.setFragmentResultListener(REQUEST_OPEN_ASSISTANT, viewLifecycleOwner) { _, _ ->
             AssistantSheet.show(childFragmentManager)
+        }
+        // Un widget de la pantalla de inicio pide buscar, hablar o ir a un lugar guardado.
+        parentFragmentManager.setFragmentResultListener(REQUEST_FROM_WIDGET, viewLifecycleOwner) { _, request ->
+            onWidgetRequest(request)
         }
         // Una orden dicha al asistente ("llévame a…") se cumple aquí, en el mapa.
         childFragmentManager.setFragmentResultListener(AssistantSheet.REQUEST_COMMAND, viewLifecycleOwner) { _, result ->
@@ -1236,6 +1241,24 @@ class RoutesFragment : Fragment() {
         sheetRaised = raised
         lastState?.let { renderStatus(it) }
         applyListLayout()
+    }
+
+    /** Lo que pidió un widget de la pantalla de inicio (ver [Widgets]). */
+    private fun onWidgetRequest(request: Bundle) {
+        when (request.getString(Widgets.EXTRA_ACTION)) {
+            Widgets.ACTION_SEARCH -> TripPlannerSheet.show(childFragmentManager)
+            Widgets.ACTION_VOICE -> {
+                AssistantSheet.show(childFragmentManager, voice = true)
+                // Hablarle a Subo es de Premium: como al tocar el micro del chat, se ofrece.
+                if (!Premium.active) PremiumSheet.show(childFragmentManager)
+            }
+            Widgets.ACTION_PLACE -> {
+                val place = Widgets.placeOf(request) ?: return
+                viewModel.planTrip(null, place)
+                restSheet()
+            }
+            Widgets.ACTION_TRIP -> restSheet()
+        }
     }
 
     /** Deja la hoja en reposo: la altura a la que se ve el carrusel o el principio del contenido. */
@@ -3169,3 +3192,6 @@ class RoutesFragment : Fragment() {
 
 /** La barra de abajo pide con esto abrir el asistente sobre el mapa (ver MainActivity). */
 internal const val REQUEST_OPEN_ASSISTANT = "routes_open_assistant"
+
+/** Un widget de la pantalla de inicio pide algo al mapa (ver MainActivity y [Widgets]). */
+internal const val REQUEST_FROM_WIDGET = "routes_from_widget"

@@ -11,6 +11,7 @@ import com.peru.expresdm.tracking.AlertWatchWorker
 import com.peru.expresdm.tracking.PushRegistration
 import com.peru.expresdm.tracking.RouteRecorderService
 import com.peru.expresdm.tracking.UpdateWatchWorker
+import com.peru.expresdm.widget.Widgets
 import org.osmdroid.config.Configuration
 
 /**
@@ -40,6 +41,8 @@ class ExpresdmApp : Application() {
         // Los sitios conocidos se leen aparte: son más de mil y no hay prisa.
         Thread { KnownPlaces.load(this) }.start()
         AlertRepository.init(this)
+        // Los widgets de la pantalla de inicio siguen al viaje, los avisos y los lugares.
+        Widgets.watch(this)
         // Si Android cerró la app mientras se grababa una ruta, se recupera.
         RouteRecorderService.restoreInterrupted(this)
         // La revisión de alertas cercanas sigue programada aunque se cierre la app.

@@ -824,4 +824,26 @@
     <string name="purchases_receipt">Comprobante %1$s</string>
     <string name="premium_channel_name">Subo Premium</string>
     <string name="premium_channel_description">Cuando se confirma tu pago o tu Premium está por vencer</string>
+
+    <!-- Widgets de la pantalla de inicio -->
+    <string name="widget_search_title">¿A dónde vas?</string>
+    <string name="widget_search_hint">Busca tu destino o díselo a Subo</string>
+    <string name="widget_search_description">Busca a dónde ir, habla con Subo y llega a tus lugares guardados con un toque</string>
+    <string name="widget_places_empty">Guarda Casa o Trabajo en Subo y aparecerán aquí</string>
+    <string name="widget_voice_label">Hablar con Subo</string>
+    <string name="widget_voice_short">Habla</string>
+    <string name="widget_voice_description">Un toque y Subo te escucha</string>
+    <string name="widget_trip_label">Viaje en curso</string>
+    <string name="widget_trip_description">Dónde te bajas y cuánto falta, sin abrir la app</string>
+    <string name="widget_trip_idle_title">Sin viaje en curso</string>
+    <string name="widget_trip_idle_text">Toca para planear uno; te aviso al llegar</string>
+    <string name="widget_trip_title">Bajas en %1$s</string>
+    <string name="widget_trip_arrived_title">Llegaste a %1$s</string>
+    <string name="widget_trip_arrived_text">Buen viaje con Subo</string>
+    <string name="widget_trip_cancel">Dejar de avisarme</string>
+    <string name="widget_alerts_title">Avisos cerca de ti</string>
+    <string name="widget_alerts_description">Los últimos avisos de tráfico, obras y cobros de más por donde andas</string>
+    <string name="widget_alerts_empty">Todo tranquilo cerca de ti</string>
+    <string name="widget_alerts_no_location">Abre Subo una vez para saber por dónde andas</string>
+    <string name="widget_alert_distance">a %1$s</string>
 </resources>

@@ -31,7 +31,9 @@ import com.peru.expresdm.ui.UpdatePrompt
 import com.peru.expresdm.ui.account.PremiumSheet
 import com.peru.expresdm.ui.assistant.AssistantSheet
 import com.peru.expresdm.ui.routes.REQUEST_OPEN_ASSISTANT
+import com.peru.expresdm.ui.routes.REQUEST_FROM_WIDGET
 import com.peru.expresdm.ui.routes.RouteDetailFragment
+import com.peru.expresdm.widget.Widgets
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
@@ -79,6 +81,7 @@ class MainActivity : AppCompatActivity() {
         // Al girar la pantalla el enlace ya se atendió: la ficha sigue abierta.
         if (savedInstanceState == null) openSharedRoute(intent)
         if (savedInstanceState == null) openPremium(intent)
+        if (savedInstanceState == null) openFromWidget(intent)
 
         // Premium y el permiso de administrador se activan en el servidor: al
         // abrir la app se pregunta cómo está la cuenta.
@@ -119,6 +122,7 @@ class MainActivity : AppCompatActivity() {
         super.onNewIntent(intent)
         openSharedRoute(intent)
         openPremium(intent)
+        openFromWidget(intent)
         if (intent.getBooleanExtra(UpdateWatchWorker.EXTRA_OFFER_UPDATE, false)) offerUpdate(asked = true)
     }
 
@@ -143,6 +147,30 @@ class MainActivity : AppCompatActivity() {
         // Se pregunta por la sesión: el pago pudo confirmarse mientras tanto.
         lifecycleScope.launch { AccountRepository.refresh() }
         PremiumSheet.show(supportFragmentManager)
+    }
+
+    /**
+     * Se tocó un widget de la pantalla de inicio. Los avisos abren su pestaña;
+     * lo demás (buscar, hablar, ir a un lugar guardado, ver el viaje) lo
+     * atiende el mapa.
+     */
+    private fun openFromWidget(intent: Intent?) {
+        val action = intent?.getStringExtra(Widgets.EXTRA_ACTION) ?: return
+        val request = Widgets.mapRequest(intent)
+        intent.removeExtra(Widgets.EXTRA_ACTION)
+        if (action == Widgets.ACTION_ALERTS) {
+            closeAssistant()
+            if (navController.currentDestination?.id != R.id.reportsFragment) {
+                binding.bottomNav.selectedItemId = R.id.reportsFragment
+            }
+            return
+        }
+        if (request == null) return
+        // Con el chat abierto, el buscador o el lugar quedarían debajo: se cierra,
+        // salvo que lo que se pide es justo hablar con Subo.
+        if (action != Widgets.ACTION_VOICE) closeAssistant()
+        showMap()
+        navHost.childFragmentManager.setFragmentResult(REQUEST_FROM_WIDGET, request)
     }
 
     /** Si la app se abrió desde un enlace compartido, enseña la ficha de ese micro. */
@@ -205,12 +233,17 @@ class MainActivity : AppCompatActivity() {
 
     /** Vuelve al mapa si hace falta y le pide que abra el asistente. */
     private fun openAssistant() {
+        showMap()
+        // Si el mapa todavía no está listo, el aviso espera a que lo esté.
+        navHost.childFragmentManager.setFragmentResult(REQUEST_OPEN_ASSISTANT, Bundle.EMPTY)
+    }
+
+    /** Vuelve al mapa del inicio, si no se está ya en él. */
+    private fun showMap() {
         if (navController.currentDestination?.id != R.id.routesFragment) {
             binding.bottomNav.menu.findItem(R.id.routesFragment)
                 ?.let { NavigationUI.onNavDestinationSelected(it, navController) }
         }
-        // Si el mapa todavía no está listo, el aviso espera a que lo esté.
-        navHost.childFragmentManager.setFragmentResult(REQUEST_OPEN_ASSISTANT, Bundle.EMPTY)
     }
 
     /** Deja libres la barra de estado y la de gestos. */

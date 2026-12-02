@@ -824,4 +824,26 @@
     <string name="purchases_receipt">Receipt %1$s</string>
     <string name="premium_channel_name">Subo Premium</string>
     <string name="premium_channel_description">When your payment is confirmed or your Premium is about to end</string>
+
+    <!-- Home screen widgets -->
+    <string name="widget_search_title">Where to?</string>
+    <string name="widget_search_hint">Search a place or tell Subo</string>
+    <string name="widget_search_description">Search where to go, talk to Subo and reach your saved places in one tap</string>
+    <string name="widget_places_empty">Save Home or Work in Subo and they\'ll show up here</string>
+    <string name="widget_voice_label">Talk to Subo</string>
+    <string name="widget_voice_short">Talk</string>
+    <string name="widget_voice_description">One tap and Subo listens</string>
+    <string name="widget_trip_label">Trip in progress</string>
+    <string name="widget_trip_description">Where you get off and how far it is, without opening the app</string>
+    <string name="widget_trip_idle_title">No trip in progress</string>
+    <string name="widget_trip_idle_text">Tap to plan one; I\'ll tell you when you arrive</string>
+    <string name="widget_trip_title">Get off at %1$s</string>
+    <string name="widget_trip_arrived_title">You reached %1$s</string>
+    <string name="widget_trip_arrived_text">Have a good trip with Subo</string>
+    <string name="widget_trip_cancel">Stop the alert</string>
+    <string name="widget_alerts_title">Alerts near you</string>
+    <string name="widget_alerts_description">The latest traffic, roadwork and overcharge alerts around you</string>
+    <string name="widget_alerts_empty">All quiet near you</string>
+    <string name="widget_alerts_no_location">Open Subo once so it knows where you are</string>
+    <string name="widget_alert_distance">%1$s away</string>
 </resources>
