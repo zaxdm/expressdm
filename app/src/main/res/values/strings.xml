@@ -827,16 +827,14 @@
 
     <!-- Widgets de la pantalla de inicio -->
     <string name="widget_search_title">¿A dónde vas?</string>
-    <string name="widget_search_hint">Busca tu destino o díselo a Subo</string>
-    <string name="widget_search_description">Busca a dónde ir, habla con Subo y llega a tus lugares guardados con un toque</string>
-    <string name="widget_places_empty">Guarda Casa o Trabajo en Subo y aparecerán aquí</string>
+    <string name="widget_search_description">Los micros que pasan cerca de ti y a cuántos minutos a pie, y a dónde vas con un toque</string>
     <string name="widget_voice_label">Hablar con Subo</string>
     <string name="widget_voice_short">Habla</string>
     <string name="widget_voice_description">Un toque y Subo te escucha</string>
     <string name="widget_trip_label">Viaje en curso</string>
     <string name="widget_trip_description">Dónde te bajas y cuánto falta, sin abrir la app</string>
-    <string name="widget_trip_idle_title">Sin viaje en curso</string>
-    <string name="widget_trip_idle_text">Toca para planear uno; te aviso al llegar</string>
+    <string name="widget_trip_idle_title">Avísame dónde bajar</string>
+    <string name="widget_trip_idle_text">Elige tu destino y te aviso antes de llegar</string>
     <string name="widget_trip_title">Bajas en %1$s</string>
     <string name="widget_trip_arrived_title">Llegaste a %1$s</string>
     <string name="widget_trip_arrived_text">Buen viaje con Subo</string>
@@ -846,4 +844,29 @@
     <string name="widget_alerts_empty">Todo tranquilo cerca de ti</string>
     <string name="widget_alerts_no_location">Abre Subo una vez para saber por dónde andas</string>
     <string name="widget_alert_distance">a %1$s</string>
+    <string name="widget_board_title">Pasan cerca de ti</string>
+    <string name="widget_board_title_unknown">Micros de Trujillo</string>
+    <plurals name="widget_board_subtitle">
+        <item quantity="one">%1$d micro a 10 min a pie o menos</item>
+        <item quantity="other">%1$d micros a 10 min a pie o menos</item>
+    </plurals>
+    <string name="widget_board_subtitle_empty">A 10 min a pie o menos</string>
+    <string name="widget_board_empty_none">Ningún micro pasa tan cerca. Toca y busca a dónde vas.</string>
+    <string name="widget_board_empty_unknown">Abre Subo una vez y te digo qué micros pasan cerca de ti.</string>
+    <string name="widget_board_unit">min a pie</string>
+    <string name="widget_board_minutes_short">%1$d min a pie</string>
+    <string name="widget_board_boards">Sube en %1$s</string>
+    <string name="widget_board_row_description">%1$s: sube en %2$s, a %3$d min a pie</string>
+    <string name="widget_alert_minutes_ago">min</string>
+    <string name="widget_alert_hours_ago">h</string>
+    <string name="widget_trip_idle_eyebrow">Tu próximo viaje</string>
+    <string name="widget_trip_eyebrow">En camino · %1$s</string>
+    <string name="widget_trip_waiting">Buscando tu ubicación…</string>
+    <string name="widget_trip_to_go">para tu parada</string>
+    <string name="widget_trip_arrived_eyebrow">Viaje terminado</string>
+    <string name="widget_alerts_radius">A menos de 3 km de ti</string>
+    <plurals name="widget_alerts_count">
+        <item quantity="one">%1$d aviso a menos de 3 km</item>
+        <item quantity="other">%1$d avisos a menos de 3 km</item>
+    </plurals>
 </resources>

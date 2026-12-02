@@ -827,16 +827,14 @@
 
     <!-- Home screen widgets -->
     <string name="widget_search_title">Where to?</string>
-    <string name="widget_search_hint">Search a place or tell Subo</string>
-    <string name="widget_search_description">Search where to go, talk to Subo and reach your saved places in one tap</string>
-    <string name="widget_places_empty">Save Home or Work in Subo and they\'ll show up here</string>
+    <string name="widget_search_description">The buses that pass near you and how many minutes away on foot, and where you are going in one tap</string>
     <string name="widget_voice_label">Talk to Subo</string>
     <string name="widget_voice_short">Talk</string>
     <string name="widget_voice_description">One tap and Subo listens</string>
     <string name="widget_trip_label">Trip in progress</string>
     <string name="widget_trip_description">Where you get off and how far it is, without opening the app</string>
-    <string name="widget_trip_idle_title">No trip in progress</string>
-    <string name="widget_trip_idle_text">Tap to plan one; I\'ll tell you when you arrive</string>
+    <string name="widget_trip_idle_title">Tell me where to get off</string>
+    <string name="widget_trip_idle_text">Pick where you\'re going and I\'ll warn you before your stop</string>
     <string name="widget_trip_title">Get off at %1$s</string>
     <string name="widget_trip_arrived_title">You reached %1$s</string>
     <string name="widget_trip_arrived_text">Have a good trip with Subo</string>
@@ -846,4 +844,29 @@
     <string name="widget_alerts_empty">All quiet near you</string>
     <string name="widget_alerts_no_location">Open Subo once so it knows where you are</string>
     <string name="widget_alert_distance">%1$s away</string>
+    <string name="widget_board_title">Passing near you</string>
+    <string name="widget_board_title_unknown">Buses in Trujillo</string>
+    <plurals name="widget_board_subtitle">
+        <item quantity="one">%1$d bus within a 10-min walk</item>
+        <item quantity="other">%1$d buses within a 10-min walk</item>
+    </plurals>
+    <string name="widget_board_subtitle_empty">Within a 10-min walk</string>
+    <string name="widget_board_empty_none">No bus passes this close. Tap to search where you are going.</string>
+    <string name="widget_board_empty_unknown">Open Subo once and I will tell you which buses pass near you.</string>
+    <string name="widget_board_unit">min walk</string>
+    <string name="widget_board_minutes_short">%1$d min walk</string>
+    <string name="widget_board_boards">Board at %1$s</string>
+    <string name="widget_board_row_description">%1$s: board at %2$s, %3$d min walk</string>
+    <string name="widget_alert_minutes_ago">min</string>
+    <string name="widget_alert_hours_ago">h</string>
+    <string name="widget_trip_idle_eyebrow">Your next trip</string>
+    <string name="widget_trip_eyebrow">On the way · %1$s</string>
+    <string name="widget_trip_waiting">Finding your location…</string>
+    <string name="widget_trip_to_go">to your stop</string>
+    <string name="widget_trip_arrived_eyebrow">Trip finished</string>
+    <string name="widget_alerts_radius">Within 3 km of you</string>
+    <plurals name="widget_alerts_count">
+        <item quantity="one">%1$d alert within 3 km</item>
+        <item quantity="other">%1$d alerts within 3 km</item>
+    </plurals>
 </resources>

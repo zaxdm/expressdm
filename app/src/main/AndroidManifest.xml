@@ -57,6 +57,11 @@
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
+        <!-- Qué lanzador hay: el de Honor y el de Huawei miden los widgets a su manera (ver Widgets.sizeDp). -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
     </queries>
 
     <application
@@ -161,7 +166,7 @@
         <receiver
             android:name=".widget.SearchWidget"
             android:exported="false"
-            android:label="@string/widget_search_title">
+            android:label="@string/widget_board_title">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

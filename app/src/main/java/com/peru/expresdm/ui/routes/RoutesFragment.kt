@@ -1258,8 +1258,16 @@ class RoutesFragment : Fragment() {
                 restSheet()
             }
             Widgets.ACTION_TRIP -> restSheet()
+            Widgets.ACTION_ROUTE -> {
+                val routeId = Widgets.routeOf(request) ?: return
+                // Recién abierta, la app aún no sabe dónde está el usuario: se abre al saberlo.
+                if (lastState?.user != null) openRouteIfLocated(routeId) else pendingWidgetRoute = routeId
+            }
         }
     }
+
+    /** La ruta que pidió el tablero del widget, a la espera de la ubicación. */
+    private var pendingWidgetRoute: String? = null
 
     /** Deja la hoja en reposo: la altura a la que se ve el carrusel o el principio del contenido. */
     private fun restSheet() {
@@ -2914,6 +2922,7 @@ class RoutesFragment : Fragment() {
         if (_binding == null) return
         val previous = lastState
         lastState = state
+        if (state.user != null) pendingWidgetRoute?.let { pendingWidgetRoute = null; openRouteIfLocated(it) }
 
         renderList(state)
         renderStatus(state)

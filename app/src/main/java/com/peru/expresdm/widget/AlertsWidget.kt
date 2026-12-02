@@ -18,11 +18,7 @@ import com.peru.expresdm.data.net.ApiClient
 import com.peru.expresdm.ui.AlertStyle
 import com.peru.expresdm.ui.LastPosition
 import com.peru.expresdm.ui.formatDistance
-import com.peru.expresdm.ui.formatTimeAgo
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
@@ -36,30 +32,27 @@ import kotlinx.coroutines.withTimeoutOrNull
 class AlertsWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        ids.forEach { render(context, manager, it) }
-        refresh(context)
+        Widgets.inBackground(this) {
+            ids.forEach { render(context, manager, it) }
+            refresh(context)
+        }
     }
 
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
-        render(context, manager, id)
+        Widgets.inBackground(this) { render(context, manager, id) }
     }
 
-    /** Pide los avisos al servidor; al volver, el widget se redibuja con lo que haya. */
+    /** Pide los avisos al servidor y redibuja con lo que haya. Bloquea: fuera del hilo principal. */
     private fun refresh(context: Context) {
         val (latitude, longitude) = LastPosition.get(context) ?: return
         if (!ApiClient.isConfigured) return
-        val pending = goAsync()
         val app = context.applicationContext
-        CoroutineScope(Dispatchers.IO).launch {
-            try {
-                AlertRepository.init(app)
-                withTimeoutOrNull(REFRESH_TIMEOUT_MS) { AlertRepository.refresh(latitude, longitude) }
-                withContext(Dispatchers.Main) { Widgets.update(app, AlertsWidget::class.java) }
-            } catch (e: Exception) {
-                Log.w("AlertsWidget", "No se pudieron pedir los avisos", e)
-            } finally {
-                pending.finish()
-            }
+        try {
+            AlertRepository.init(app)
+            runBlocking { withTimeoutOrNull(REFRESH_TIMEOUT_MS) { AlertRepository.refresh(latitude, longitude) } }
+            Widgets.redraw(app, AlertsWidget::class.java)
+        } catch (e: Exception) {
+            Log.w("AlertsWidget", "No se pudieron pedir los avisos", e)
         }
     }
 
@@ -70,41 +63,51 @@ class AlertsWidget : AppWidgetProvider() {
         /** Lo que se considera "cerca" del último sitio donde se usó la app. */
         private const val NEARBY_METERS = 3_000.0
 
-        /** Alto de la cabecera y de cada fila, en dp, para saber cuántas caben. */
-        private const val HEADER_DP = 46
-        private const val ROW_DP = 44
+        /** Alto de la cabecera y de cada ranura, en dp, para saber cuántas caben. */
+        private const val HEADER_DP = 66
+        private const val ROW_DP = 52
 
         private val ROW_IDS = intArrayOf(R.id.widgetAlert0, R.id.widgetAlert1, R.id.widgetAlert2)
         private val ICON_IDS = intArrayOf(R.id.widgetAlertIcon0, R.id.widgetAlertIcon1, R.id.widgetAlertIcon2)
         private val TITLE_IDS = intArrayOf(R.id.widgetAlertTitle0, R.id.widgetAlertTitle1, R.id.widgetAlertTitle2)
         private val TEXT_IDS = intArrayOf(R.id.widgetAlertText0, R.id.widgetAlertText1, R.id.widgetAlertText2)
+        private val AGO_IDS = intArrayOf(R.id.widgetAlertAgo0, R.id.widgetAlertAgo1, R.id.widgetAlertAgo2)
+        private val UNIT_IDS = intArrayOf(R.id.widgetAlertUnit0, R.id.widgetAlertUnit1, R.id.widgetAlertUnit2)
 
         fun render(context: Context, manager: AppWidgetManager, id: Int) {
-            val rows = ((Widgets.heightDp(manager, id) - HEADER_DP) / ROW_DP).coerceIn(1, ROW_IDS.size)
-            manager.updateAppWidget(id, build(context, rows))
+            val (_, height) = Widgets.sizeDp(context, manager, id, 320 to 230)
+            manager.updateAppWidget(id, build(context, height))
         }
 
-        /** El widget con hasta [rows] avisos, los que quepan en su alto. */
-        fun build(context: Context, rows: Int): RemoteViews {
+        fun rowsFor(heightDp: Int) = ((heightDp - HEADER_DP) / ROW_DP).coerceIn(1, ROW_IDS.size)
+
+        /** Los avisos activos a menos de [NEARBY_METERS], del más nuevo al más viejo, con su distancia. */
+        private fun nearbyAlerts(context: Context, now: Long): List<Pair<RoadAlert, Double>> {
+            val here = LastPosition.get(context) ?: return emptyList()
+            return AlertRules.active(AlertRepository.alerts.value, now)
+                .map { it to NearbyRoutes.distanceMeters(here.first, here.second, it.latitude, it.longitude) }
+                .filter { (_, distance) -> distance <= NEARBY_METERS }
+        }
+
+        /** El tablero con los avisos que quepan en [heightDp]. */
+        fun build(context: Context, heightDp: Int): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_alerts)
-            views.setImageViewBitmap(
-                R.id.widgetAlertsIcon,
-                Widgets.icon(context, R.drawable.ic_nav_alerts, ContextCompat.getColor(context, R.color.brand), sizeDp = 22)
-            )
             views.setOnClickPendingIntent(
                 R.id.widgetRoot, Widgets.open(context, Widgets.ACTION_ALERTS, Widgets.REQUEST_ALERTS)
             )
 
             val here = LastPosition.get(context)
             val now = System.currentTimeMillis()
-            val shown = if (here == null) {
-                emptyList()
-            } else {
-                AlertRules.active(AlertRepository.alerts.value, now)
-                    .map { it to NearbyRoutes.distanceMeters(here.first, here.second, it.latitude, it.longitude) }
-                    .filter { (_, distance) -> distance <= NEARBY_METERS }
-                    .take(rows)
-            }
+            val all = nearbyAlerts(context, now)
+            val shown = all.take(rowsFor(heightDp))
+            views.setTextViewText(
+                R.id.widgetAlertsCount,
+                if (all.isEmpty()) {
+                    context.getString(R.string.widget_alerts_radius)
+                } else {
+                    context.resources.getQuantityString(R.plurals.widget_alerts_count, all.size, all.size)
+                }
+            )
 
             ROW_IDS.forEachIndexed { index, rowId ->
                 val item = shown.getOrNull(index)
@@ -112,10 +115,16 @@ class AlertsWidget : AppWidgetProvider() {
                 if (item != null) fillRow(context, views, index, item.first, item.second, now)
             }
             views.setViewVisibility(R.id.widgetAlertsEmpty, if (shown.isEmpty()) View.VISIBLE else View.GONE)
-            views.setTextViewText(
-                R.id.widgetAlertsEmpty,
-                context.getString(if (here == null) R.string.widget_alerts_no_location else R.string.widget_alerts_empty)
-            )
+            if (shown.isEmpty()) {
+                views.setImageViewBitmap(
+                    R.id.widgetAlertsEmptyIcon,
+                    WidgetArt.iconFlap(context, R.drawable.alertas_ic_check, ContextCompat.getColor(context, R.color.petrol), 34)
+                )
+                views.setTextViewText(
+                    R.id.widgetAlertsEmptyText,
+                    context.getString(if (here == null) R.string.widget_alerts_no_location else R.string.widget_alerts_empty)
+                )
+            }
             return views
         }
 
@@ -129,26 +138,26 @@ class AlertsWidget : AppWidgetProvider() {
         ) {
             views.setImageViewBitmap(
                 ICON_IDS[index],
-                Widgets.icon(
-                    context,
-                    AlertStyle.icon(alert.type),
-                    ContextCompat.getColor(context, R.color.white),
-                    ContextCompat.getColor(context, AlertStyle.color(alert.type)),
-                    sizeDp = 32
-                )
+                WidgetArt.iconFlap(context, AlertStyle.icon(alert.type), ContextCompat.getColor(context, AlertStyle.color(alert.type)), 34)
             )
             // «Micro lleno · Línea B»: el micro del que habla, si lo dijo quien avisó.
             val route = alert.routeId?.let { RouteRepository.byId(it)?.name }
             val type = context.getString(AlertStyle.label(alert.type))
             views.setTextViewText(TITLE_IDS[index], listOfNotNull(type, route).joinToString(" · "))
-            val minutes = ((now - alert.createdAt) / 60_000L).coerceAtLeast(0)
             views.setTextViewText(
                 TEXT_IDS[index],
                 listOfNotNull(
                     alert.placeName?.takeIf { it.isNotBlank() },
-                    context.getString(R.string.widget_alert_distance, context.formatDistance(distanceMeters)),
-                    context.formatTimeAgo(minutes)
+                    context.getString(R.string.widget_alert_distance, context.formatDistance(distanceMeters))
                 ).joinToString(" · ")
+            )
+            // Hace cuánto, como un reloj del tablero: «6 min», «2 h».
+            val minutes = ((now - alert.createdAt) / 60_000L).coerceAtLeast(0)
+            val hours = minutes >= 60
+            views.setTextViewText(AGO_IDS[index], (if (hours) minutes / 60 else minutes).toString())
+            views.setTextViewText(
+                UNIT_IDS[index],
+                context.getString(if (hours) R.string.widget_alert_hours_ago else R.string.widget_alert_minutes_ago)
             )
         }
     }

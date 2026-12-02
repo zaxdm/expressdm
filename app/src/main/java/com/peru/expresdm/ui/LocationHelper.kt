@@ -2,6 +2,7 @@ package com.peru.expresdm.ui
 
 import android.Manifest
 import android.content.Context
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationManager
@@ -92,6 +93,10 @@ object LastPosition {
             .putFloat("lon", location.longitude.toFloat())
             .apply()
     }
+
+    /** Donde se guarda: los widgets lo escuchan para saber cuándo se movió el usuario. */
+    fun prefs(context: Context): SharedPreferences =
+        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     /** Latitud y longitud, o `null` si la app aún no ha sabido dónde está. */
     fun get(context: Context): Pair<Double, Double>? {
