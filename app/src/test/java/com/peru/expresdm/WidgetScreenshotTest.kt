@@ -54,6 +54,12 @@ class WidgetScreenshotTest {
     }
 
     @Test
+    fun `el codigo oficial sale del nombre del micro`() {
+        assertEquals("Nuevos Girasoles B" to "C-01", SearchWidget.splitCode("Nuevos Girasoles B (C-01)"))
+        assertEquals("Línea A" to null, SearchWidget.splitCode("Línea A"))
+    }
+
+    @Test
     fun `los avisos dejan sitio para avisar si cabe`() {
         assertEquals(2 to true, AlertsWidget.layoutFor(230))
         assertEquals(1 to true, AlertsWidget.layoutFor(150))

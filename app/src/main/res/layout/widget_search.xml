@@ -90,11 +90,18 @@
                 android:textSize="11sp" />
         </LinearLayout>
 
+        <ImageView
+            android:id="@+id/widgetRowWalk0"
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:layout_marginStart="8dp"
+            android:importantForAccessibility="no" />
+
         <TextView
             android:id="@+id/widgetRowMinutes0"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="3dp"
             android:maxLines="1"
             android:textColor="@color/widget_glass_text"
             android:textSize="16sp"
@@ -146,11 +153,18 @@
                 android:textSize="11sp" />
         </LinearLayout>
 
+        <ImageView
+            android:id="@+id/widgetRowWalk1"
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:layout_marginStart="8dp"
+            android:importantForAccessibility="no" />
+
         <TextView
             android:id="@+id/widgetRowMinutes1"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="3dp"
             android:maxLines="1"
             android:textColor="@color/widget_glass_text"
             android:textSize="16sp"
@@ -202,11 +216,18 @@
                 android:textSize="11sp" />
         </LinearLayout>
 
+        <ImageView
+            android:id="@+id/widgetRowWalk2"
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:layout_marginStart="8dp"
+            android:importantForAccessibility="no" />
+
         <TextView
             android:id="@+id/widgetRowMinutes2"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="3dp"
             android:maxLines="1"
             android:textColor="@color/widget_glass_text"
             android:textSize="16sp"
@@ -258,11 +279,18 @@
                 android:textSize="11sp" />
         </LinearLayout>
 
+        <ImageView
+            android:id="@+id/widgetRowWalk3"
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:layout_marginStart="8dp"
+            android:importantForAccessibility="no" />
+
         <TextView
             android:id="@+id/widgetRowMinutes3"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="3dp"
             android:maxLines="1"
             android:textColor="@color/widget_glass_text"
             android:textSize="16sp"

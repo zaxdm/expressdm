@@ -108,7 +108,7 @@ class MapWidget : AppWidgetProvider() {
             if (wide) {
                 views.setTextViewText(R.id.widgetMapTitle, context.getString(R.string.widget_map_title, minutes))
                 views.setTextViewText(
-                    R.id.widgetMapText, context.getString(R.string.widget_map_text, first.route.name, first.boarding.name)
+                    R.id.widgetMapText, context.getString(R.string.widget_map_text, SearchWidget.splitCode(first.route.name).first, first.boarding.name)
                 )
             } else {
                 views.setTextViewText(R.id.widgetMapTitle, context.getString(R.string.widget_board_minutes, minutes))

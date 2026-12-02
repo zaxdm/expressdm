@@ -52,6 +52,7 @@ class SearchWidget : AppWidgetProvider() {
             intArrayOf(R.id.widgetRowStreet0, R.id.widgetRowStreet1, R.id.widgetRowStreet2, R.id.widgetRowStreet3)
         private val MINUTES_IDS =
             intArrayOf(R.id.widgetRowMinutes0, R.id.widgetRowMinutes1, R.id.widgetRowMinutes2, R.id.widgetRowMinutes3)
+        private val WALK_IDS = intArrayOf(R.id.widgetRowWalk0, R.id.widgetRowWalk1, R.id.widgetRowWalk2, R.id.widgetRowWalk3)
         private val PLACE_IDS = intArrayOf(R.id.widgetPlace0, R.id.widgetPlace1, R.id.widgetPlace2)
 
         /** Bloquea mientras mide las rutas cercanas: fuera del hilo principal. */
@@ -110,9 +111,11 @@ class SearchWidget : AppWidgetProvider() {
         private fun fillRow(context: Context, views: RemoteViews, index: Int, item: NearbyRoute, wide: Boolean) {
             val route = item.route
             val minutes = Widgets.walkMinutes(item.distanceMeters)
-            views.setImageViewBitmap(FLAP_IDS[index], WidgetArt.glassLetter(context, route.letter, Widgets.color(context, route)))
-            views.setTextViewText(NAME_IDS[index], route.name)
-            views.setTextViewText(STREET_IDS[index], item.boarding.name)
+            views.setImageViewBitmap(FLAP_IDS[index], WidgetArt.glassDisk(context, route.letter, Widgets.color(context, route)))
+            val (name, code) = splitCode(route.name)
+            views.setTextViewText(NAME_IDS[index], name)
+            views.setTextViewText(STREET_IDS[index], if (code == null) item.boarding.name else "${item.boarding.name} · $code")
+            views.setImageViewBitmap(WALK_IDS[index], Widgets.icon(context, R.drawable.ic_walk_small, context.getColor(R.color.widget_glass_soft), sizeDp = 14))
             // Estrecho no cabe el nombre: la letra ya dice qué micro es y los minutos van solos.
             views.setViewVisibility(TEXTS_IDS[index], if (wide) View.VISIBLE else View.INVISIBLE)
             views.setTextViewText(MINUTES_IDS[index], context.getString(R.string.widget_board_minutes, minutes))
@@ -124,6 +127,12 @@ class SearchWidget : AppWidgetProvider() {
                 ROW_IDS[index],
                 Widgets.open(context, Widgets.ACTION_ROUTE, Widgets.REQUEST_ROUTE + index, routeId = route.id)
             )
+        }
+
+        /** «Nuevos Girasoles B (C-01)» → «Nuevos Girasoles B» y «C-01». */
+        fun splitCode(name: String): Pair<String, String?> {
+            val match = Regex("""^(.*\S)\s*\(([^()]+)\)$""").find(name.trim()) ?: return name to null
+            return match.groupValues[1] to match.groupValues[2]
         }
 
         private fun fillPlaces(context: Context, views: RemoteViews, show: Boolean) {

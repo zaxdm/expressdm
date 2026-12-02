@@ -156,6 +156,32 @@ object WidgetArt {
         return bitmap
     }
 
+    /**
+     * La letra del micro en un disco macizo de su color, con un filo claro que
+     * lo despega del vidrio: como la placa pintada en el micro.
+     */
+    fun glassDisk(context: Context, letter: String, @ColorInt color: Int, sizeDp: Int = 32): Bitmap {
+        val (bitmap, canvas) = square(context, sizeDp)
+        val size = bitmap.width
+        val r = size / 2f
+        canvas.drawCircle(r, r, r, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(
+                0f, 0f, 0f, size.toFloat(),
+                ColorUtils.blendARGB(color, Color.WHITE, 0.18f), ColorUtils.blendARGB(color, Color.BLACK, 0.06f),
+                Shader.TileMode.CLAMP
+            )
+        })
+        val ring = density(context)
+        canvas.drawCircle(r, r, r - ring / 2, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = ring
+            this.color = Color.argb(70, 255, 255, 255)
+        })
+        val ink = if (ColorUtils.calculateLuminance(color) > 0.55) Color.BLACK else Color.WHITE
+        drawCentered(canvas, size, letter, letterPaint(size, letter, ink, 0.52f, 0.4f))
+        return bitmap
+    }
+
     /** Un aviso en el vidrio: su icono, de su color, en un círculo translúcido. */
     fun glassIcon(context: Context, @DrawableRes icon: Int, @ColorInt color: Int, sizeDp: Int = 32): Bitmap {
         val (bitmap, canvas) = square(context, sizeDp)
