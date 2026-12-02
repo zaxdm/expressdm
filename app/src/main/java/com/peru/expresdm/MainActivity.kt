@@ -58,6 +58,8 @@ class MainActivity : AppCompatActivity() {
             Premium.debugForced = intent.getBooleanExtra(EXTRA_DEBUG_PREMIUM, Premium.debugForced)
             // … --ez debug_update true: ofrece la versión de la web como si esta fuera vieja.
             AppUpdates.debugPretendOld = intent.getBooleanExtra(EXTRA_DEBUG_UPDATE, AppUpdates.debugPretendOld)
+            // … --es debug_pin_widget search|voice|trip|alerts: pide al lanzador poner ese widget.
+            intent.getStringExtra(EXTRA_DEBUG_PIN_WIDGET)?.let { Widgets.requestPin(this, it) }
         }
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -261,6 +263,7 @@ class MainActivity : AppCompatActivity() {
     private companion object {
         const val EXTRA_DEBUG_PREMIUM = "debug_premium"
         const val EXTRA_DEBUG_UPDATE = "debug_update"
+        const val EXTRA_DEBUG_PIN_WIDGET = "debug_pin_widget"
 
         val TOP_LEVEL_DESTINATIONS = setOf(
             R.id.routesFragment,

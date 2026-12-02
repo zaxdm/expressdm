@@ -141,6 +141,24 @@ object Widgets {
         return if (max > 0) max else options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
     }
 
+    /**
+     * Pide al lanzador que ponga el widget [name] (search, voice, trip o
+     * alerts) en la pantalla de inicio; el lanzador pregunta antes. Sirve para
+     * probarlos en lanzadores donde adb no llega a su menú de widgets.
+     */
+    fun requestPin(context: Context, name: String) {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) return
+        val provider = when (name) {
+            "search" -> SearchWidget::class.java
+            "voice" -> VoiceWidget::class.java
+            "trip" -> TripWidget::class.java
+            "alerts" -> AlertsWidget::class.java
+            else -> return
+        }
+        val manager = AppWidgetManager.getInstance(context) ?: return
+        if (manager.isRequestPinAppWidgetSupported) manager.requestPinAppWidget(ComponentName(context, provider), null, null)
+    }
+
     /** Vuelve a dibujar todos los widgets de la clase [provider] que haya puestos. */
     fun update(context: Context, provider: Class<out AppWidgetProvider>) {
         val manager = AppWidgetManager.getInstance(context) ?: return
