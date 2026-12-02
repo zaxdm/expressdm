@@ -3,6 +3,7 @@ package com.peru.expresdm.widget
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
+import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -64,16 +65,15 @@ class AlertsWidget : AppWidgetProvider() {
         private const val NEARBY_METERS = 3_000.0
 
         /** Alto de la cabecera y de cada ranura, en dp, para saber cuántas caben. */
-        private const val HEADER_DP = 60
-        private const val ROW_DP = 50
-        private const val REPORT_DP = 62
+        private const val HEADER_DP = 48
+        private const val ROW_DP = 46
+        private const val REPORT_DP = 54
 
         private val ROW_IDS = intArrayOf(R.id.widgetAlert0, R.id.widgetAlert1, R.id.widgetAlert2)
         private val ICON_IDS = intArrayOf(R.id.widgetAlertIcon0, R.id.widgetAlertIcon1, R.id.widgetAlertIcon2)
         private val TITLE_IDS = intArrayOf(R.id.widgetAlertTitle0, R.id.widgetAlertTitle1, R.id.widgetAlertTitle2)
         private val TEXT_IDS = intArrayOf(R.id.widgetAlertText0, R.id.widgetAlertText1, R.id.widgetAlertText2)
         private val AGO_IDS = intArrayOf(R.id.widgetAlertAgo0, R.id.widgetAlertAgo1, R.id.widgetAlertAgo2)
-        private val UNIT_IDS = intArrayOf(R.id.widgetAlertUnit0, R.id.widgetAlertUnit1, R.id.widgetAlertUnit2)
 
         fun render(context: Context, manager: AppWidgetManager, id: Int) {
             val (_, height) = Widgets.sizeDp(context, manager, id, 320 to 230)
@@ -111,11 +111,7 @@ class AlertsWidget : AppWidgetProvider() {
             val shown = all.take(rows)
             views.setTextViewText(
                 R.id.widgetAlertsCount,
-                if (all.isEmpty()) {
-                    context.getString(R.string.widget_alerts_radius)
-                } else {
-                    context.resources.getQuantityString(R.plurals.widget_alerts_count, all.size, all.size)
-                }
+                context.getString(R.string.widget_alerts_radius_short)
             )
 
             ROW_IDS.forEachIndexed { index, rowId ->
@@ -127,7 +123,7 @@ class AlertsWidget : AppWidgetProvider() {
             views.setTextViewText(R.id.widgetAlertsReportText, context.getString(R.string.widget_alerts_report))
             views.setImageViewBitmap(
                 R.id.widgetAlertsReportIcon,
-                Widgets.icon(context, R.drawable.alertas_ic_plus, ContextCompat.getColor(context, R.color.widget_pill_accent), sizeDp = 18)
+                Widgets.icon(context, R.drawable.alertas_ic_plus, Color.WHITE, sizeDp = 16)
             )
 
             // Sin avisos, el «todo tranquilo» ocupa el sitio libre, centrado.
@@ -138,9 +134,9 @@ class AlertsWidget : AppWidgetProvider() {
                 views.setImageViewBitmap(
                     R.id.widgetAlertsEmptyIcon,
                     if (located) {
-                        WidgetArt.iconDisk(context, R.drawable.alertas_ic_check, ContextCompat.getColor(context, R.color.petrol), 44)
+                        WidgetArt.glassIcon(context, R.drawable.alertas_ic_check, ContextCompat.getColor(context, R.color.widget_glass_ok), 40)
                     } else {
-                        WidgetArt.iconDisk(context, R.drawable.alertas_ic_pin, ContextCompat.getColor(context, R.color.stone_500), 44)
+                        WidgetArt.glassIcon(context, R.drawable.alertas_ic_pin, Color.WHITE, 40)
                     }
                 )
                 views.setTextViewText(
@@ -165,7 +161,7 @@ class AlertsWidget : AppWidgetProvider() {
         ) {
             views.setImageViewBitmap(
                 ICON_IDS[index],
-                WidgetArt.iconDisk(context, AlertStyle.icon(alert.type), ContextCompat.getColor(context, AlertStyle.color(alert.type)))
+                WidgetArt.glassIcon(context, AlertStyle.icon(alert.type), ContextCompat.getColor(context, AlertStyle.color(alert.type)))
             )
             // «Micro lleno · Línea B»: el micro del que habla, si lo dijo quien avisó.
             val route = alert.routeId?.let { RouteRepository.byId(it)?.name }
@@ -178,13 +174,15 @@ class AlertsWidget : AppWidgetProvider() {
                     context.getString(R.string.widget_alert_distance, context.formatDistance(distanceMeters))
                 ).joinToString(" · ")
             )
-            // Hace cuánto, como un reloj del tablero: «6 min», «2 h».
+            // Hace cuánto: «6 min», «2 h».
             val minutes = ((now - alert.createdAt) / 60_000L).coerceAtLeast(0)
-            val hours = minutes >= 60
-            views.setTextViewText(AGO_IDS[index], (if (hours) minutes / 60 else minutes).toString())
             views.setTextViewText(
-                UNIT_IDS[index],
-                context.getString(if (hours) R.string.widget_alert_hours_ago else R.string.widget_alert_minutes_ago)
+                AGO_IDS[index],
+                if (minutes >= 60) {
+                    context.getString(R.string.widget_alert_hours_ago, (minutes / 60).toInt())
+                } else {
+                    context.getString(R.string.widget_alert_minutes_ago, minutes.toInt())
+                }
             )
         }
     }

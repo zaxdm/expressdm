@@ -76,6 +76,7 @@ object Widgets {
     const val REQUEST_TRIP_CANCEL = 5
     const val REQUEST_PLACE = 10
     const val REQUEST_ROUTE = 20
+    const val REQUEST_MAP_ROUTE = 30
 
     /** Abre la app y le pide [action]. */
     fun open(
@@ -252,8 +253,8 @@ object Widgets {
     private val background = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     /**
-     * Pide al lanzador que ponga el widget [name] (search, voice, trip o
-     * alerts) en la pantalla de inicio; el lanzador pregunta antes. Sirve para
+     * Pide al lanzador que ponga el widget [name] (search, voice, trip,
+     * alerts o map) en la pantalla de inicio; el lanzador pregunta antes. Sirve para
      * probarlos en lanzadores donde adb no llega a su menú de widgets.
      */
     fun requestPin(context: Context, name: String) {
@@ -263,6 +264,7 @@ object Widgets {
             "voice" -> VoiceWidget::class.java
             "trip" -> TripWidget::class.java
             "alerts" -> AlertsWidget::class.java
+            "map" -> MapWidget::class.java
             else -> return
         }
         val manager = AppWidgetManager.getInstance(context) ?: return
@@ -290,6 +292,7 @@ object Widgets {
             VoiceWidget::class.java -> ids.forEach { VoiceWidget.render(context, manager, it) }
             TripWidget::class.java -> ids.forEach { TripWidget.render(context, manager, it) }
             AlertsWidget::class.java -> ids.forEach { AlertsWidget.render(context, manager, it) }
+            MapWidget::class.java -> ids.forEach { MapWidget.render(context, manager, it) }
         }
     }
 
@@ -311,7 +314,10 @@ object Widgets {
                 AlertRepository.alerts.drop(1).collect { update(app, AlertsWidget::class.java) }
             }
             scope.launch {
-                RouteRepository.routes.drop(1).collect { update(app, SearchWidget::class.java) }
+                RouteRepository.routes.drop(1).collect {
+                    update(app, SearchWidget::class.java)
+                    update(app, MapWidget::class.java)
+                }
             }
             watchPosition(app)
         } catch (e: RuntimeException) {
@@ -337,6 +343,7 @@ object Widgets {
             }
             boardDrawnAt = here
             update(app, SearchWidget::class.java)
+            update(app, MapWidget::class.java)
         }
         positionListener = listener
         LastPosition.prefs(app).registerOnSharedPreferenceChangeListener(listener)

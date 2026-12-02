@@ -844,7 +844,7 @@
     <string name="widget_alerts_empty">Todo tranquilo cerca de ti</string>
     <string name="widget_alerts_no_location">Abre Subo una vez para saber por dónde andas</string>
     <string name="widget_alert_distance">a %1$s</string>
-    <string name="widget_board_title">Pasan cerca de ti</string>
+    <string name="widget_board_title">Cerca de ti</string>
     <string name="widget_board_title_unknown">Micros de Trujillo</string>
     <plurals name="widget_board_subtitle">
         <item quantity="one">%1$d micro a 10 min a pie o menos</item>
@@ -857,8 +857,8 @@
     <string name="widget_board_minutes_short">%1$d min a pie</string>
     <string name="widget_board_boards">Sube en %1$s</string>
     <string name="widget_board_row_description">%1$s: sube en %2$s, a %3$d min a pie</string>
-    <string name="widget_alert_minutes_ago">min</string>
-    <string name="widget_alert_hours_ago">h</string>
+    <string name="widget_alert_minutes_ago">%1$d min</string>
+    <string name="widget_alert_hours_ago">%1$d h</string>
     <string name="widget_trip_idle_eyebrow">Tu próximo viaje</string>
     <string name="widget_trip_eyebrow">En camino · %1$s</string>
     <string name="widget_trip_waiting">Buscando tu ubicación…</string>
@@ -869,6 +869,14 @@
     <string name="widget_alerts_no_location_title">¿Por dónde andas?</string>
     <string name="widget_trip_to_go_stop">para bajar en %1$s</string>
     <string name="widget_alerts_report">Avisar de algo en la vía</string>
+    <string name="widget_board_minutes">%1$d min</string>
+    <string name="widget_map_label">Mapa de tus micros</string>
+    <string name="widget_map_description">Los recorridos de los micros que pasan cerca de ti, sobre el mapa</string>
+    <string name="widget_map_title">Pasa a %1$d min a pie</string>
+    <string name="widget_map_text">%1$s · sube en %2$s</string>
+    <string name="widget_map_text_short">a pie · %1$s</string>
+    <string name="widget_trip_route_letter">Micro %1$s</string>
+    <string name="widget_alerts_radius_short">a 3 km</string>
     <string name="widget_alerts_radius">A menos de 3 km de ti</string>
     <plurals name="widget_alerts_count">
         <item quantity="one">%1$d aviso a menos de 3 km</item>

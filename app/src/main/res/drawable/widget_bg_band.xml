@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- La franja amarilla de arriba, como la cabeza del letrero de un paradero. -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/brand" />
-    <corners android:topLeftRadius="24dp" android:topRightRadius="24dp" />
-</shape>

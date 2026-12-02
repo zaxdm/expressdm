@@ -19,6 +19,7 @@ import com.peru.expresdm.data.SavedPlaceStore
 import com.peru.expresdm.tracking.ArrivalAlarmService
 import com.peru.expresdm.tracking.ArrivalTarget
 import com.peru.expresdm.widget.AlertsWidget
+import com.peru.expresdm.widget.MapWidget
 import com.peru.expresdm.widget.SearchWidget
 import com.peru.expresdm.widget.TripWidget
 import com.peru.expresdm.widget.VoiceWidget
@@ -27,7 +28,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
@@ -56,7 +56,8 @@ class WidgetScreenshotTest {
     @Test
     fun `los avisos dejan sitio para avisar si cabe`() {
         assertEquals(2 to true, AlertsWidget.layoutFor(230))
-        assertEquals(1 to false, AlertsWidget.layoutFor(150))
+        assertEquals(1 to true, AlertsWidget.layoutFor(150))
+        assertEquals(1 to false, AlertsWidget.layoutFor(120))
     }
 
     @Test
@@ -85,6 +86,7 @@ class WidgetScreenshotTest {
         row.addSpace()
         row.addWidget(VoiceWidget.build(context), 80, 80)
         screen.addWidget(SearchWidget.build(context, 340, 230), 340, 230)
+        screen.addWidget(MapWidget.build(context, 340, MapWidget.spec(context, 340, 185)), 340, 185)
         save(screen, "widgets-tablero")
 
         val trips = homeScreen()
@@ -103,13 +105,6 @@ class WidgetScreenshotTest {
         trips.addWidget(AlertsWidget.build(context, 150), 340, 150)
         save(trips, "widgets-viaje-y-avisos")
 
-        // De noche el papel se apaga y la franja amarilla sigue igual.
-        RuntimeEnvironment.setQualifiers("+night")
-        val night = homeScreen()
-        night.addWidget(SearchWidget.build(context, 340, 230), 340, 230)
-        night.addWidget(TripWidget.build(context, ArrivalAlarmService.state.value, 340, 150), 340, 150)
-        night.addWidget(AlertsWidget.build(context, 150), 340, 150)
-        save(night, "widgets-noche")
     }
 
     /** Una columna con el degradado de un fondo de pantalla, donde se ponen los widgets. */

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Una fila en el vidrio: solo la raya fina que la separa de la de arriba, tras el círculo. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:gravity="top|fill_horizontal" android:height="1dp" android:left="58dp" android:right="16dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/widget_glass_line" />
+        </shape>
+    </item>
+</layer-list>

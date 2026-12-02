@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- El cuerpo de los widgets: papel, con las esquinas de la franja de arriba. -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/widget_paper" />
-    <corners android:radius="24dp" />
-</shape>

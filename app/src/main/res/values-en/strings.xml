@@ -844,7 +844,7 @@
     <string name="widget_alerts_empty">All quiet near you</string>
     <string name="widget_alerts_no_location">Open Subo once so it knows where you are</string>
     <string name="widget_alert_distance">%1$s away</string>
-    <string name="widget_board_title">Passing near you</string>
+    <string name="widget_board_title">Near you</string>
     <string name="widget_board_title_unknown">Buses in Trujillo</string>
     <plurals name="widget_board_subtitle">
         <item quantity="one">%1$d bus within a 10-min walk</item>
@@ -857,8 +857,8 @@
     <string name="widget_board_minutes_short">%1$d min walk</string>
     <string name="widget_board_boards">Board at %1$s</string>
     <string name="widget_board_row_description">%1$s: board at %2$s, %3$d min walk</string>
-    <string name="widget_alert_minutes_ago">min</string>
-    <string name="widget_alert_hours_ago">h</string>
+    <string name="widget_alert_minutes_ago">%1$d min</string>
+    <string name="widget_alert_hours_ago">%1$d h</string>
     <string name="widget_trip_idle_eyebrow">Your next trip</string>
     <string name="widget_trip_eyebrow">On the way · %1$s</string>
     <string name="widget_trip_waiting">Finding your location…</string>
@@ -869,6 +869,14 @@
     <string name="widget_alerts_no_location_title">Where are you?</string>
     <string name="widget_trip_to_go_stop">to get off at %1$s</string>
     <string name="widget_alerts_report">Report something on the road</string>
+    <string name="widget_board_minutes">%1$d min</string>
+    <string name="widget_map_label">Your buses on the map</string>
+    <string name="widget_map_description">The routes of the buses that pass near you, on the map</string>
+    <string name="widget_map_title">Passes %1$d min walk away</string>
+    <string name="widget_map_text">%1$s · board at %2$s</string>
+    <string name="widget_map_text_short">walk · %1$s</string>
+    <string name="widget_trip_route_letter">Bus %1$s</string>
+    <string name="widget_alerts_radius_short">within 3 km</string>
     <string name="widget_alerts_radius">Within 3 km of you</string>
     <plurals name="widget_alerts_count">
         <item quantity="one">%1$d alert within 3 km</item>

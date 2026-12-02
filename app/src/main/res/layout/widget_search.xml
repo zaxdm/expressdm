@@ -1,98 +1,72 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Widget «Pasan cerca de ti», como el letrero de un paradero: la franja
-  amarilla de Subo y, debajo, los micros que pasan cerca, cada uno con su
-  letra en un disco de su color, dónde se sube y a cuántos minutos a pie. Al
-  pie, «¿A dónde vas?» y los lugares guardados. Cuántos micros se ven depende
-  del alto.
+  Widget «Pasan cerca de ti», en vidrio: los micros que pasan cerca, cada uno
+  con su letra en su color, dónde se sube y a cuántos minutos a pie. Al pie,
+  «¿A dónde vas?» y los lugares guardados. Cuántos micros se ven depende del
+  alto.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widgetRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_bg"
+    android:background="@drawable/widget_bg_glass"
     android:orientation="vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@drawable/widget_bg_band"
+        android:layout_height="48dp"
         android:gravity="center_vertical"
-        android:minHeight="52dp"
         android:orientation="horizontal"
-        android:paddingStart="12dp"
-        android:paddingTop="8dp"
-        android:paddingEnd="10dp"
-        android:paddingBottom="8dp">
+        android:paddingStart="16dp"
+        android:paddingEnd="10dp">
 
         <ImageView
             android:id="@+id/widgetBoardMark"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
             android:importantForAccessibility="no" />
 
-        <LinearLayout
+        <TextView
+            android:id="@+id/widgetBoardTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="9dp"
+            android:layout_marginStart="8dp"
             android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/widgetBoardTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="@color/widget_band_text"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/widgetBoardSubtitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:ellipsize="end"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="@color/widget_band_muted"
-                android:textSize="11sp" />
-        </LinearLayout>
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:textColor="@color/widget_glass_soft"
+            android:textSize="13sp" />
 
         <ImageView
             android:id="@+id/widgetMic"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
             android:layout_marginStart="6dp"
             android:contentDescription="@string/widget_voice_label" />
     </LinearLayout>
 
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="4dp" />
-
     <LinearLayout
         android:id="@+id/widgetRow0"
         android:layout_width="match_parent"
-        android:layout_height="50dp"
+        android:layout_height="46dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="14dp"
-        android:paddingEnd="14dp"
+        android:paddingEnd="16dp"
         android:visibility="gone">
 
         <ImageView
             android:id="@+id/widgetRowFlap0"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:importantForAccessibility="no" />
 
         <LinearLayout
+            android:id="@+id/widgetRowTexts0"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="11dp"
+            android:layout_marginStart="12dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
@@ -101,10 +75,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
                 android:maxLines="1"
-                android:textColor="@color/widget_text"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                android:textColor="@color/widget_glass_text"
+                android:textSize="14sp" />
 
             <TextView
                 android:id="@+id/widgetRowStreet0"
@@ -112,61 +86,43 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="@color/widget_muted"
+                android:textColor="@color/widget_glass_muted"
                 android:textSize="11sp" />
         </LinearLayout>
 
-        <LinearLayout
+        <TextView
+            android:id="@+id/widgetRowMinutes0"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:gravity="end"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/widgetRowMinutes0"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-condensed"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="@color/widget_text"
-                android:textSize="22sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/widgetRowUnit0"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:text="@string/widget_board_unit"
-                android:textColor="@color/widget_muted"
-                android:textSize="9sp" />
-        </LinearLayout>
+            android:maxLines="1"
+            android:textColor="@color/widget_glass_text"
+            android:textSize="16sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <LinearLayout
         android:id="@+id/widgetRow1"
         android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:background="@drawable/widget_bg_row"
+        android:layout_height="46dp"
+        android:background="@drawable/widget_bg_glass_row"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="14dp"
-        android:paddingEnd="14dp"
+        android:paddingEnd="16dp"
         android:visibility="gone">
 
         <ImageView
             android:id="@+id/widgetRowFlap1"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:importantForAccessibility="no" />
 
         <LinearLayout
+            android:id="@+id/widgetRowTexts1"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="11dp"
+            android:layout_marginStart="12dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
@@ -175,10 +131,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
                 android:maxLines="1"
-                android:textColor="@color/widget_text"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                android:textColor="@color/widget_glass_text"
+                android:textSize="14sp" />
 
             <TextView
                 android:id="@+id/widgetRowStreet1"
@@ -186,61 +142,43 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="@color/widget_muted"
+                android:textColor="@color/widget_glass_muted"
                 android:textSize="11sp" />
         </LinearLayout>
 
-        <LinearLayout
+        <TextView
+            android:id="@+id/widgetRowMinutes1"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:gravity="end"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/widgetRowMinutes1"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-condensed"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="@color/widget_text"
-                android:textSize="22sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/widgetRowUnit1"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:text="@string/widget_board_unit"
-                android:textColor="@color/widget_muted"
-                android:textSize="9sp" />
-        </LinearLayout>
+            android:maxLines="1"
+            android:textColor="@color/widget_glass_text"
+            android:textSize="16sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <LinearLayout
         android:id="@+id/widgetRow2"
         android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:background="@drawable/widget_bg_row"
+        android:layout_height="46dp"
+        android:background="@drawable/widget_bg_glass_row"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="14dp"
-        android:paddingEnd="14dp"
+        android:paddingEnd="16dp"
         android:visibility="gone">
 
         <ImageView
             android:id="@+id/widgetRowFlap2"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:importantForAccessibility="no" />
 
         <LinearLayout
+            android:id="@+id/widgetRowTexts2"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="11dp"
+            android:layout_marginStart="12dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
@@ -249,10 +187,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
                 android:maxLines="1"
-                android:textColor="@color/widget_text"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                android:textColor="@color/widget_glass_text"
+                android:textSize="14sp" />
 
             <TextView
                 android:id="@+id/widgetRowStreet2"
@@ -260,61 +198,43 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="@color/widget_muted"
+                android:textColor="@color/widget_glass_muted"
                 android:textSize="11sp" />
         </LinearLayout>
 
-        <LinearLayout
+        <TextView
+            android:id="@+id/widgetRowMinutes2"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:gravity="end"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/widgetRowMinutes2"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-condensed"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="@color/widget_text"
-                android:textSize="22sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/widgetRowUnit2"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:text="@string/widget_board_unit"
-                android:textColor="@color/widget_muted"
-                android:textSize="9sp" />
-        </LinearLayout>
+            android:maxLines="1"
+            android:textColor="@color/widget_glass_text"
+            android:textSize="16sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <LinearLayout
         android:id="@+id/widgetRow3"
         android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:background="@drawable/widget_bg_row"
+        android:layout_height="46dp"
+        android:background="@drawable/widget_bg_glass_row"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="14dp"
-        android:paddingEnd="14dp"
+        android:paddingEnd="16dp"
         android:visibility="gone">
 
         <ImageView
             android:id="@+id/widgetRowFlap3"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:importantForAccessibility="no" />
 
         <LinearLayout
+            android:id="@+id/widgetRowTexts3"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="11dp"
+            android:layout_marginStart="12dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
@@ -323,10 +243,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
                 android:maxLines="1"
-                android:textColor="@color/widget_text"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                android:textColor="@color/widget_glass_text"
+                android:textSize="14sp" />
 
             <TextView
                 android:id="@+id/widgetRowStreet3"
@@ -334,49 +254,29 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="@color/widget_muted"
+                android:textColor="@color/widget_glass_muted"
                 android:textSize="11sp" />
         </LinearLayout>
 
-        <LinearLayout
+        <TextView
+            android:id="@+id/widgetRowMinutes3"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:gravity="end"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/widgetRowMinutes3"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-condensed"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="@color/widget_text"
-                android:textSize="22sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/widgetRowUnit3"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:text="@string/widget_board_unit"
-                android:textColor="@color/widget_muted"
-                android:textSize="9sp" />
-        </LinearLayout>
+            android:maxLines="1"
+            android:textColor="@color/widget_glass_text"
+            android:textSize="16sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <TextView
         android:id="@+id/widgetBoardEmpty"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
         android:maxLines="3"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
-        android:textColor="@color/widget_muted"
+        android:textColor="@color/widget_glass_soft"
         android:textSize="12sp"
         android:visibility="gone" />
 
@@ -388,21 +288,21 @@
     <LinearLayout
         android:id="@+id/widgetSearchRow"
         android:layout_width="match_parent"
-        android:layout_height="44dp"
-        android:layout_marginStart="12dp"
-        android:layout_marginTop="6dp"
-        android:layout_marginEnd="12dp"
-        android:layout_marginBottom="12dp"
-        android:background="@drawable/widget_bg_search"
+        android:layout_height="40dp"
+        android:layout_marginStart="10dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginEnd="10dp"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/widget_bg_glass_pill"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="15dp"
-        android:paddingEnd="6dp">
+        android:paddingStart="14dp"
+        android:paddingEnd="5dp">
 
         <ImageView
             android:id="@+id/widgetSearchIcon"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
             android:importantForAccessibility="no" />
 
         <TextView
@@ -412,36 +312,36 @@
             android:layout_marginStart="10dp"
             android:layout_weight="1"
             android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
             android:maxLines="1"
             android:text="@string/widget_search_title"
-            android:textColor="@color/widget_on_pill"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            android:textColor="@color/widget_glass_text"
+            android:textSize="14sp" />
 
         <ImageView
             android:id="@+id/widgetPlace0"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
             android:layout_marginStart="4dp"
-            android:background="@drawable/widget_bg_place"
+            android:background="@drawable/widget_bg_glass_place"
             android:padding="7dp"
             android:visibility="gone" />
 
         <ImageView
             android:id="@+id/widgetPlace1"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
             android:layout_marginStart="4dp"
-            android:background="@drawable/widget_bg_place"
+            android:background="@drawable/widget_bg_glass_place"
             android:padding="7dp"
             android:visibility="gone" />
 
         <ImageView
             android:id="@+id/widgetPlace2"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
             android:layout_marginStart="4dp"
-            android:background="@drawable/widget_bg_place"
+            android:background="@drawable/widget_bg_glass_place"
             android:padding="7dp"
             android:visibility="gone" />
     </LinearLayout>

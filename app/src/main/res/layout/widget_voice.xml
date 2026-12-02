@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Widget «Hablar con Subo»: una pegatina amarilla; un toque y la app se abre escuchando. -->
+<!-- Widget «Hablar con Subo», en vidrio: un toque y la app se abre escuchando. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widgetRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_bg_brand"
+    android:background="@drawable/widget_bg_glass"
     android:contentDescription="@string/widget_voice_label"
     android:gravity="center"
     android:orientation="vertical"
@@ -12,17 +12,17 @@
 
     <ImageView
         android:id="@+id/widgetVoiceIcon"
-        android:layout_width="50dp"
-        android:layout_height="50dp"
+        android:layout_width="46dp"
+        android:layout_height="46dp"
         android:importantForAccessibility="no" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="6dp"
+        android:fontFamily="sans-serif-medium"
         android:maxLines="1"
         android:text="@string/widget_voice_short"
-        android:textColor="@color/widget_band_text"
-        android:textSize="12sp"
-        android:textStyle="bold" />
+        android:textColor="@color/widget_glass_text"
+        android:textSize="12sp" />
 </LinearLayout>

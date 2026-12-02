@@ -14,13 +14,16 @@ class VoiceWidget : AppWidgetProvider() {
     }
 
     companion object {
-        private const val MIC_DP = 50
+        private const val MIC_DP = 46
 
         fun render(context: Context, manager: AppWidgetManager, id: Int) = manager.updateAppWidget(id, build(context))
 
         fun build(context: Context): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_voice)
-            views.setImageViewBitmap(R.id.widgetVoiceIcon, WidgetArt.mic(context, MIC_DP))
+            views.setImageViewBitmap(R.id.widgetVoiceIcon, Widgets.icon(
+                    context, R.drawable.ic_mic, context.getColor(R.color.stone_900), context.getColor(R.color.brand),
+                    sizeDp = MIC_DP, insetRatio = 0.27f
+                ))
             views.setOnClickPendingIntent(
                 R.id.widgetRoot, Widgets.open(context, Widgets.ACTION_VOICE, Widgets.REQUEST_VOICE)
             )

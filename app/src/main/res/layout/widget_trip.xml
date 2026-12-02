@@ -1,165 +1,93 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Widget «Viaje en curso»: en la franja, el micro y la X para dejar de
-  vigilar; debajo, dónde se baja, cuánto falta en grande y la barra del camino
-  hasta la parada. Sin viaje, la invitación a planear uno.
+  Widget «Viaje en curso» sobre el mapa claro (la tarjeta a la izquierda y el mapa a la derecha): el
+  recorrido del micro y la parada donde bajarse, cuánto falta y la barra del
+  camino, con la X para dejar de vigilar. Sin viaje, invita a planear uno.
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widgetRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_bg"
-    android:orientation="vertical">
+    android:background="@drawable/widget_bg_map">
+
+    <ImageView
+        android:id="@+id/widgetTripMap"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop" />
+
+    <ImageView
+        android:id="@+id/widgetTripCancel"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="9dp"
+        android:contentDescription="@string/widget_trip_cancel"
+        android:visibility="gone" />
 
     <LinearLayout
+        android:id="@+id/widgetTripCard"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/widget_bg_band"
-        android:gravity="center_vertical"
-        android:minHeight="52dp"
-        android:orientation="horizontal"
-        android:paddingStart="12dp"
+        android:layout_gravity="start|center_vertical"
+        android:layout_marginStart="9dp"
+        android:layout_marginTop="9dp"
+        android:layout_marginEnd="130dp"
+        android:layout_marginBottom="9dp"
+        android:background="@drawable/widget_bg_card"
+        android:orientation="vertical"
+        android:paddingStart="14dp"
         android:paddingTop="8dp"
-        android:paddingEnd="10dp"
+        android:paddingEnd="12dp"
         android:paddingBottom="8dp">
 
-        <ImageView
-            android:id="@+id/widgetTripFlap"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
-            android:importantForAccessibility="no" />
-
-        <LinearLayout
-            android:layout_width="0dp"
+        <TextView
+            android:id="@+id/widgetTripEyebrow"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="9dp"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:textColor="@color/widget_card_muted"
+            android:textSize="11sp" />
 
-            <TextView
-                android:id="@+id/widgetTripEyebrow"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="@color/widget_band_text"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/widgetTripBandText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:ellipsize="end"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="@color/widget_band_muted"
-                android:textSize="11sp" />
-        </LinearLayout>
-
-        <ImageView
-            android:id="@+id/widgetTripCancel"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
-            android:layout_marginStart="6dp"
-            android:contentDescription="@string/widget_trip_cancel" />
-    </LinearLayout>
-
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
-
-    <TextView
-        android:id="@+id/widgetTripTitle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:textColor="@color/widget_text"
-        android:textSize="17sp"
-        android:textStyle="bold" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:baselineAligned="true"
-        android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp">
+        <TextView
+            android:id="@+id/widgetTripTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/widget_card_text"
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/widgetTripDistance"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="6dp"
             android:fontFamily="sans-serif-condensed"
+            android:includeFontPadding="false"
             android:maxLines="1"
-            android:textColor="@color/widget_text"
-            android:textSize="30sp"
+            android:textColor="@color/widget_card_text"
+            android:textSize="26sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/widgetTripText"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="2"
-            android:textColor="@color/widget_muted"
-            android:textSize="12sp" />
-    </LinearLayout>
-
-    <ImageView
-        android:id="@+id/widgetTripTrack"
-        android:layout_width="match_parent"
-        android:layout_height="22dp"
-        android:layout_marginStart="14dp"
-        android:layout_marginTop="6dp"
-        android:layout_marginEnd="14dp"
-        android:importantForAccessibility="no"
-        android:scaleType="fitXY" />
-
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
-
-    <LinearLayout
-        android:id="@+id/widgetTripSearch"
-        android:layout_width="match_parent"
-        android:layout_height="44dp"
-        android:layout_marginStart="12dp"
-        android:layout_marginTop="6dp"
-        android:layout_marginEnd="12dp"
-        android:layout_marginBottom="12dp"
-        android:background="@drawable/widget_bg_search"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="15dp"
-        android:paddingEnd="6dp">
+            android:textColor="@color/widget_card_muted"
+            android:textSize="11.5sp" />
 
         <ImageView
-            android:id="@+id/widgetTripSearchIcon"
-            android:layout_width="18dp"
+            android:id="@+id/widgetTripTrack"
+            android:layout_width="match_parent"
             android:layout_height="18dp"
-            android:importantForAccessibility="no" />
-
-        <TextView
-            android:id="@+id/widgetTripSearchText"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="@string/widget_search_title"
-            android:textColor="@color/widget_on_pill"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            android:layout_marginTop="4dp"
+            android:importantForAccessibility="no"
+            android:scaleType="fitXY" />
     </LinearLayout>
-</LinearLayout>
+</FrameLayout>

@@ -1,16 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Los widgets son letreros de paradero: franja amarilla de Subo arriba y el
-  cuerpo de papel. De noche el papel se apaga y la franja sigue igual.
+  Los widgets tienen dos estilos. El vidrio (tableros, avisos, voz): oscuro y
+  translúcido, deja ver el fondo de pantalla. El mapa claro (viaje y «Mapa de
+  tus micros»): un plano color papel con una tarjeta clara encima. Los dos
+  se ven igual con el tema claro y con el oscuro.
 -->
 <resources>
-    <color name="widget_paper">#FFFDF7</color>
-    <color name="widget_text">#1C1A14</color>
-    <color name="widget_muted">#6B6F78</color>
-    <color name="widget_line">#ECE7DA</color>
-    <color name="widget_pill">#1C1A14</color>
-    <color name="widget_on_pill">#FFFFFF</color>
-    <color name="widget_pill_accent">#FFC629</color>
-    <color name="widget_band_text">#1C1A14</color>
-    <color name="widget_band_muted">#5C4600</color>
+    <color name="widget_glass">#96121218</color>
+    <color name="widget_glass_line">#1CFFFFFF</color>
+    <color name="widget_glass_pill">#24FFFFFF</color>
+    <color name="widget_glass_text">#FFFFFF</color>
+    <color name="widget_glass_soft">#C8FFFFFF</color>
+    <color name="widget_glass_muted">#99FFFFFF</color>
+    <color name="widget_glass_ok">#3FAE7E</color>
+    <color name="widget_map_paper">#F1ECE0</color>
+    <color name="widget_card">#FFFDF7</color>
+    <color name="widget_card_text">#1C1A14</color>
+    <color name="widget_card_muted">#6B6F78</color>
+    <color name="widget_card_line">#ECE7DA</color>
 </resources>
