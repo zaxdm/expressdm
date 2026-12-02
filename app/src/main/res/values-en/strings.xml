@@ -864,6 +864,11 @@
     <string name="widget_trip_waiting">Finding your location…</string>
     <string name="widget_trip_to_go">to your stop</string>
     <string name="widget_trip_arrived_eyebrow">Trip finished</string>
+    <string name="widget_trip_idle_band">Subo tells you where to get off</string>
+    <string name="widget_alerts_empty_text">No one has reported traffic or roadwork around here</string>
+    <string name="widget_alerts_no_location_title">Where are you?</string>
+    <string name="widget_trip_to_go_stop">to get off at %1$s</string>
+    <string name="widget_alerts_report">Report something on the road</string>
     <string name="widget_alerts_radius">Within 3 km of you</string>
     <plurals name="widget_alerts_count">
         <item quantity="one">%1$d alert within 3 km</item>

@@ -19,9 +19,10 @@ import com.peru.expresdm.ui.formatDistance
 import kotlin.math.roundToInt
 
 /**
- * «Viaje en curso»: con un aviso de bajada activo, la paleta del micro, dónde
- * se baja uno, cuánto falta en grande y la barra del camino hasta la parada,
- * con una X para dejar de vigilar. Sin viaje, invita a planear uno.
+ * «Viaje en curso»: con un aviso de bajada activo, el micro en la franja
+ * amarilla con una X para dejar de vigilar y, debajo, dónde se baja uno,
+ * cuánto falta en grande y la barra del camino hasta la parada. Sin viaje,
+ * invita a planear uno.
  *
  * Lo que enseña sale del aviso de bajada ([ArrivalAlarmService.state]), que
  * solo existe mientras la app vive: si Android la cerró, no hay viaje.
@@ -52,11 +53,14 @@ class TripWidget : AppWidgetProvider() {
         /** La distancia se redibuja cada tanto, no con cada lectura del GPS. */
         private const val DISTANCE_STEP_METERS = 50
 
+        /** Por debajo de este alto solo cabe una línea bajo la franja. */
+        private const val SHORT_DP = 130
+
         /** Por debajo de este alto no cabe la barra del camino. */
-        private const val TRACK_DP = 120
+        private const val TRACK_DP = 140
 
         /** Y por debajo de este, tampoco la búsqueda. */
-        private const val SEARCH_DP = 170
+        private const val SEARCH_DP = 200
 
         private const val PADDING_DP = 28
 
@@ -82,23 +86,27 @@ class TripWidget : AppWidgetProvider() {
         fun build(context: Context, state: ArrivalState, widthDp: Int, heightDp: Int): RemoteViews {
             val target = state.target
             val showsTrack = heightDp >= TRACK_DP
+            val short = heightDp < SHORT_DP
             val views = RemoteViews(context.packageName, R.layout.widget_trip)
             val brand = ContextCompat.getColor(context, R.color.brand)
-            val white = ContextCompat.getColor(context, R.color.white)
+            val petrol = ContextCompat.getColor(context, R.color.petrol)
             val trackWidth = widthDp - PADDING_DP
             views.setViewVisibility(R.id.widgetTripCancel, View.GONE)
             views.setViewVisibility(R.id.widgetTripDistance, View.GONE)
+            views.setViewVisibility(R.id.widgetTripBandText, View.GONE)
             views.setViewVisibility(R.id.widgetTripTrack, if (showsTrack) View.VISIBLE else View.GONE)
             views.setViewVisibility(R.id.widgetTripSearch, View.GONE)
+            views.setViewVisibility(R.id.widgetTripTitle, View.VISIBLE)
+            views.setViewVisibility(R.id.widgetTripText, View.VISIBLE)
 
             when {
                 target != null -> {
                     val route = RouteRepository.byId(target.routeId)
-                    val color = route?.let { Widgets.color(context, it) } ?: brand
+                    val color = route?.let { Widgets.color(context, it) } ?: petrol
                     views.setImageViewBitmap(
                         R.id.widgetTripFlap,
-                        route?.let { WidgetArt.flap(context, it.letter, color, 34) }
-                            ?: WidgetArt.iconFlap(context, R.drawable.ic_arrival_alarm, ContextCompat.getColor(context, R.color.petrol), 34)
+                        route?.let { WidgetArt.disk(context, it.letter, color, 28) }
+                            ?: WidgetArt.iconDisk(context, R.drawable.ic_arrival_alarm, petrol, 28)
                     )
                     views.setTextViewText(R.id.widgetTripEyebrow, context.getString(R.string.widget_trip_eyebrow, target.routeName))
                     views.setTextViewText(R.id.widgetTripTitle, context.getString(R.string.widget_trip_title, target.stopName))
@@ -109,7 +117,12 @@ class TripWidget : AppWidgetProvider() {
                     } else {
                         views.setViewVisibility(R.id.widgetTripDistance, View.VISIBLE)
                         views.setTextViewText(R.id.widgetTripDistance, context.formatDistance(distance))
-                        views.setTextViewText(R.id.widgetTripText, context.getString(R.string.widget_trip_to_go))
+                        if (short) {
+                            views.setViewVisibility(R.id.widgetTripTitle, View.GONE)
+                            views.setTextViewText(R.id.widgetTripText, context.getString(R.string.widget_trip_to_go_stop, target.stopName))
+                        } else {
+                            views.setTextViewText(R.id.widgetTripText, context.getString(R.string.widget_trip_to_go))
+                        }
                         val first = start?.takeIf { it.first == target }?.second ?: distance.also { start = target to it }
                         if (first > 0) progress = ((first - distance) / first).toFloat().coerceIn(0.04f, 1f)
                     }
@@ -117,7 +130,10 @@ class TripWidget : AppWidgetProvider() {
                     views.setViewVisibility(R.id.widgetTripCancel, View.VISIBLE)
                     views.setImageViewBitmap(
                         R.id.widgetTripCancel,
-                        Widgets.icon(context, R.drawable.ic_close, white, ContextCompat.getColor(context, R.color.ink_700), sizeDp = 32)
+                        Widgets.icon(
+                            context, R.drawable.ic_close, brand,
+                            ContextCompat.getColor(context, R.color.widget_band_text), sizeDp = 34, insetRatio = 0.3f
+                        )
                     )
                     views.setOnClickPendingIntent(R.id.widgetTripCancel, cancelIntent(context))
                     views.setOnClickPendingIntent(
@@ -127,15 +143,14 @@ class TripWidget : AppWidgetProvider() {
 
                 state.arrivedAt != null -> {
                     views.setImageViewBitmap(
-                        R.id.widgetTripFlap,
-                        WidgetArt.iconFlap(context, R.drawable.alertas_ic_check, ContextCompat.getColor(context, R.color.petrol), 34)
+                        R.id.widgetTripFlap, WidgetArt.iconDisk(context, R.drawable.alertas_ic_check, petrol, 28)
                     )
                     views.setTextViewText(R.id.widgetTripEyebrow, context.getString(R.string.widget_trip_arrived_eyebrow))
                     views.setTextViewText(
                         R.id.widgetTripTitle, context.getString(R.string.widget_trip_arrived_title, state.arrivedAt.stopName)
                     )
                     views.setTextViewText(R.id.widgetTripText, context.getString(R.string.widget_trip_arrived_text))
-                    if (showsTrack) views.setImageViewBitmap(R.id.widgetTripTrack, WidgetArt.track(context, trackWidth, brand, 1f))
+                    if (showsTrack) views.setImageViewBitmap(R.id.widgetTripTrack, WidgetArt.track(context, trackWidth, petrol, 1f))
                     views.setOnClickPendingIntent(
                         R.id.widgetRoot, Widgets.open(context, Widgets.ACTION_SEARCH, Widgets.REQUEST_SEARCH)
                     )
@@ -143,17 +158,20 @@ class TripWidget : AppWidgetProvider() {
 
                 else -> {
                     start = null
-                    views.setImageViewBitmap(
-                        R.id.widgetTripFlap,
-                        WidgetArt.iconFlap(context, R.drawable.ic_arrival_alarm, ContextCompat.getColor(context, R.color.petrol), 34)
-                    )
+                    views.setImageViewBitmap(R.id.widgetTripFlap, WidgetArt.mark(context))
                     views.setTextViewText(R.id.widgetTripEyebrow, context.getString(R.string.widget_trip_idle_eyebrow))
+                    views.setViewVisibility(R.id.widgetTripBandText, View.VISIBLE)
+                    views.setTextViewText(R.id.widgetTripBandText, context.getString(R.string.widget_trip_idle_band))
                     views.setTextViewText(R.id.widgetTripTitle, context.getString(R.string.widget_trip_idle_title))
                     views.setTextViewText(R.id.widgetTripText, context.getString(R.string.widget_trip_idle_text))
+                    if (short) views.setViewVisibility(R.id.widgetTripText, View.GONE)
                     if (showsTrack) views.setImageViewBitmap(R.id.widgetTripTrack, WidgetArt.track(context, trackWidth, brand, null))
                     if (heightDp >= SEARCH_DP) {
                         views.setViewVisibility(R.id.widgetTripSearch, View.VISIBLE)
-                        views.setImageViewBitmap(R.id.widgetTripSearchIcon, Widgets.icon(context, R.drawable.ic_search, brand, sizeDp = 18))
+                        views.setImageViewBitmap(
+                            R.id.widgetTripSearchIcon,
+                            Widgets.icon(context, R.drawable.ic_search, ContextCompat.getColor(context, R.color.widget_pill_accent), sizeDp = 18)
+                        )
                     }
                     views.setOnClickPendingIntent(
                         R.id.widgetRoot, Widgets.open(context, Widgets.ACTION_SEARCH, Widgets.REQUEST_SEARCH)

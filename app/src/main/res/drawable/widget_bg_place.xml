@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Un lugar guardado al pie del tablero: un círculo con su icono. -->
+<!-- Un lugar guardado dentro de la píldora: un círculo con su icono. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-    <solid android:color="@color/ink_700" />
+    <solid android:color="@color/widget_pill_accent" />
 </shape>

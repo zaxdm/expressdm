@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.os.Bundle
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
@@ -14,10 +15,10 @@ import com.peru.expresdm.ui.LastPosition
 import com.peru.expresdm.ui.SavedPlaceStyle
 
 /**
- * «Pasan cerca de ti»: un tablero de salidas, como el de un terminal, con los
- * micros que pasan cerca del usuario. Cada ranura dice qué micro (su letra en
- * una paleta de su color), dónde se sube y a cuántos minutos a pie; tocarla
- * abre esa ruta. Al pie, «¿A dónde vas?» y los lugares guardados.
+ * «Pasan cerca de ti»: un letrero de paradero con los micros que pasan cerca
+ * del usuario. Cada fila dice qué micro (su letra en un disco de su color),
+ * dónde se sube y a cuántos minutos a pie; tocarla abre esa ruta. Al pie,
+ * «¿A dónde vas?» y los lugares guardados.
  *
  * Responde «¿qué micro tomo aquí?» sin abrir la app. Se redibuja cuando la
  * app ve que el usuario se movió y, si no, cada media hora.
@@ -36,11 +37,11 @@ class SearchWidget : AppWidgetProvider() {
         /** Por debajo de este ancho no caben la calle ni los lugares. */
         private const val WIDE_DP = 220
 
-        /** Alto de la cabecera, de cada ranura y de la fila de búsqueda, en dp. */
-        private const val HEADER_DP = 42
-        private const val ROW_DP = 52
-        private const val SEARCH_DP = 52
-        private const val PADDING_DP = 26
+        /** Alto de la franja, de cada fila y de la búsqueda (con sus márgenes), en dp. */
+        private const val HEADER_DP = 52
+        private const val ROW_DP = 50
+        private const val SEARCH_DP = 62
+        private const val PADDING_DP = 8
 
         private const val MAX_PLACES = 3
 
@@ -77,7 +78,8 @@ class SearchWidget : AppWidgetProvider() {
             views.setOnClickPendingIntent(
                 R.id.widgetRoot, Widgets.open(context, Widgets.ACTION_SEARCH, Widgets.REQUEST_SEARCH)
             )
-            views.setImageViewBitmap(R.id.widgetMic, WidgetArt.orb(context, sizeDp = 42))
+            views.setImageViewBitmap(R.id.widgetBoardMark, WidgetArt.mark(context))
+            views.setImageViewBitmap(R.id.widgetMic, WidgetArt.mic(context))
             views.setOnClickPendingIntent(R.id.widgetMic, Widgets.open(context, Widgets.ACTION_VOICE, Widgets.REQUEST_VOICE))
 
             val here = LastPosition.get(context)
@@ -88,6 +90,7 @@ class SearchWidget : AppWidgetProvider() {
             )
             views.setViewVisibility(R.id.widgetBoardSubtitle, if (wide) View.VISIBLE else View.GONE)
             views.setInt(R.id.widgetBoardTitle, "setMaxLines", if (wide) 1 else 2)
+            views.setTextViewTextSize(R.id.widgetBoardTitle, TypedValue.COMPLEX_UNIT_SP, if (wide) 15f else 13f)
             views.setTextViewText(
                 R.id.widgetBoardSubtitle,
                 if (board.isEmpty()) {
@@ -111,7 +114,7 @@ class SearchWidget : AppWidgetProvider() {
             views.setViewVisibility(R.id.widgetSearchRow, if (search) View.VISIBLE else View.GONE)
             views.setImageViewBitmap(
                 R.id.widgetSearchIcon,
-                Widgets.icon(context, R.drawable.ic_search, ContextCompat.getColor(context, R.color.brand), sizeDp = 18)
+                Widgets.icon(context, R.drawable.ic_search, ContextCompat.getColor(context, R.color.widget_pill_accent), sizeDp = 18)
             )
             views.setOnClickPendingIntent(
                 R.id.widgetSearchRow, Widgets.open(context, Widgets.ACTION_SEARCH, Widgets.REQUEST_SEARCH)
@@ -122,7 +125,7 @@ class SearchWidget : AppWidgetProvider() {
 
         private fun fillRow(context: Context, views: RemoteViews, index: Int, item: NearbyRoute, wide: Boolean) {
             val route = item.route
-            views.setImageViewBitmap(FLAP_IDS[index], WidgetArt.flap(context, route.letter, Widgets.color(context, route), 34))
+            views.setImageViewBitmap(FLAP_IDS[index], WidgetArt.disk(context, route.letter, Widgets.color(context, route)))
             // Estrecho no cabe el nombre: la letra ya dice qué micro es.
             views.setViewVisibility(NAME_IDS[index], if (wide) View.VISIBLE else View.GONE)
             views.setTextViewText(NAME_IDS[index], route.name)
@@ -135,7 +138,7 @@ class SearchWidget : AppWidgetProvider() {
                 MINUTES_IDS[index],
                 if (wide) minutes.toString() else context.getString(R.string.widget_board_minutes_short, minutes)
             )
-            views.setTextViewTextSize(MINUTES_IDS[index], android.util.TypedValue.COMPLEX_UNIT_SP, if (wide) 21f else 15f)
+            views.setTextViewTextSize(MINUTES_IDS[index], TypedValue.COMPLEX_UNIT_SP, if (wide) 22f else 15f)
             views.setContentDescription(
                 ROW_IDS[index],
                 context.getString(R.string.widget_board_row_description, route.name, item.boarding.name, minutes)
@@ -147,7 +150,8 @@ class SearchWidget : AppWidgetProvider() {
         }
 
         private fun fillPlaces(context: Context, views: RemoteViews, show: Boolean) {
-            val brand = ContextCompat.getColor(context, R.color.brand)
+            // Del color de la píldora, sobre el círculo de su contraste: se lee de día y de noche.
+            val ink = ContextCompat.getColor(context, R.color.widget_pill)
             val favorites = if (show) SavedPlaceStore.get(context).favorites.value.take(MAX_PLACES) else emptyList()
             PLACE_IDS.forEachIndexed { index, viewId ->
                 val favorite = favorites.getOrNull(index)
@@ -159,7 +163,7 @@ class SearchWidget : AppWidgetProvider() {
                 } else {
                     context.getString(SavedPlaceStyle.label(favorite.kind))
                 }
-                views.setImageViewBitmap(viewId, Widgets.icon(context, SavedPlaceStyle.icon(favorite.kind), brand, sizeDp = 18))
+                views.setImageViewBitmap(viewId, Widgets.icon(context, SavedPlaceStyle.icon(favorite.kind), ink, sizeDp = 18))
                 views.setContentDescription(viewId, label)
                 views.setOnClickPendingIntent(
                     viewId,

@@ -64,8 +64,9 @@ class AlertsWidget : AppWidgetProvider() {
         private const val NEARBY_METERS = 3_000.0
 
         /** Alto de la cabecera y de cada ranura, en dp, para saber cuántas caben. */
-        private const val HEADER_DP = 66
-        private const val ROW_DP = 52
+        private const val HEADER_DP = 60
+        private const val ROW_DP = 50
+        private const val REPORT_DP = 62
 
         private val ROW_IDS = intArrayOf(R.id.widgetAlert0, R.id.widgetAlert1, R.id.widgetAlert2)
         private val ICON_IDS = intArrayOf(R.id.widgetAlertIcon0, R.id.widgetAlertIcon1, R.id.widgetAlertIcon2)
@@ -79,7 +80,13 @@ class AlertsWidget : AppWidgetProvider() {
             manager.updateAppWidget(id, build(context, height))
         }
 
-        fun rowsFor(heightDp: Int) = ((heightDp - HEADER_DP) / ROW_DP).coerceIn(1, ROW_IDS.size)
+        /** Cuántos avisos caben y si queda sitio para «Avisar de algo» al pie. */
+        fun layoutFor(heightDp: Int): Pair<Int, Boolean> {
+            var free = heightDp - HEADER_DP
+            val report = free >= REPORT_DP + ROW_DP
+            if (report) free -= REPORT_DP
+            return (free / ROW_DP).coerceIn(1, ROW_IDS.size) to report
+        }
 
         /** Los avisos activos a menos de [NEARBY_METERS], del más nuevo al más viejo, con su distancia. */
         private fun nearbyAlerts(context: Context, now: Long): List<Pair<RoadAlert, Double>> {
@@ -95,11 +102,13 @@ class AlertsWidget : AppWidgetProvider() {
             views.setOnClickPendingIntent(
                 R.id.widgetRoot, Widgets.open(context, Widgets.ACTION_ALERTS, Widgets.REQUEST_ALERTS)
             )
+            views.setImageViewBitmap(R.id.widgetAlertsMark, WidgetArt.mark(context))
 
             val here = LastPosition.get(context)
             val now = System.currentTimeMillis()
             val all = nearbyAlerts(context, now)
-            val shown = all.take(rowsFor(heightDp))
+            val (rows, report) = layoutFor(heightDp)
+            val shown = all.take(rows)
             views.setTextViewText(
                 R.id.widgetAlertsCount,
                 if (all.isEmpty()) {
@@ -114,15 +123,33 @@ class AlertsWidget : AppWidgetProvider() {
                 views.setViewVisibility(rowId, if (item == null) View.GONE else View.VISIBLE)
                 if (item != null) fillRow(context, views, index, item.first, item.second, now)
             }
+            views.setViewVisibility(R.id.widgetAlertsReport, if (report) View.VISIBLE else View.GONE)
+            views.setTextViewText(R.id.widgetAlertsReportText, context.getString(R.string.widget_alerts_report))
+            views.setImageViewBitmap(
+                R.id.widgetAlertsReportIcon,
+                Widgets.icon(context, R.drawable.alertas_ic_plus, ContextCompat.getColor(context, R.color.widget_pill_accent), sizeDp = 18)
+            )
+
+            // Sin avisos, el «todo tranquilo» ocupa el sitio libre, centrado.
             views.setViewVisibility(R.id.widgetAlertsEmpty, if (shown.isEmpty()) View.VISIBLE else View.GONE)
+            views.setViewVisibility(R.id.widgetAlertsSpacer, if (shown.isEmpty()) View.GONE else View.VISIBLE)
             if (shown.isEmpty()) {
+                val located = here != null
                 views.setImageViewBitmap(
                     R.id.widgetAlertsEmptyIcon,
-                    WidgetArt.iconFlap(context, R.drawable.alertas_ic_check, ContextCompat.getColor(context, R.color.petrol), 34)
+                    if (located) {
+                        WidgetArt.iconDisk(context, R.drawable.alertas_ic_check, ContextCompat.getColor(context, R.color.petrol), 44)
+                    } else {
+                        WidgetArt.iconDisk(context, R.drawable.alertas_ic_pin, ContextCompat.getColor(context, R.color.stone_500), 44)
+                    }
+                )
+                views.setTextViewText(
+                    R.id.widgetAlertsEmptyTitle,
+                    context.getString(if (located) R.string.widget_alerts_empty else R.string.widget_alerts_no_location_title)
                 )
                 views.setTextViewText(
                     R.id.widgetAlertsEmptyText,
-                    context.getString(if (here == null) R.string.widget_alerts_no_location else R.string.widget_alerts_empty)
+                    context.getString(if (located) R.string.widget_alerts_empty_text else R.string.widget_alerts_no_location)
                 )
             }
             return views
@@ -138,7 +165,7 @@ class AlertsWidget : AppWidgetProvider() {
         ) {
             views.setImageViewBitmap(
                 ICON_IDS[index],
-                WidgetArt.iconFlap(context, AlertStyle.icon(alert.type), ContextCompat.getColor(context, AlertStyle.color(alert.type)), 34)
+                WidgetArt.iconDisk(context, AlertStyle.icon(alert.type), ContextCompat.getColor(context, AlertStyle.color(alert.type)))
             )
             // «Micro lleno · Línea B»: el micro del que habla, si lo dijo quien avisó.
             val route = alert.routeId?.let { RouteRepository.byId(it)?.name }

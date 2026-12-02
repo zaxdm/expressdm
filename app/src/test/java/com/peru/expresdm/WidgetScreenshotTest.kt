@@ -27,6 +27,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
@@ -50,6 +51,12 @@ class WidgetScreenshotTest {
         assertEquals(2 to true, SearchWidget.layoutFor(230))
         assertEquals(4 to true, SearchWidget.layoutFor(330))
         assertEquals(1 to false, SearchWidget.layoutFor(120))
+    }
+
+    @Test
+    fun `los avisos dejan sitio para avisar si cabe`() {
+        assertEquals(2 to true, AlertsWidget.layoutFor(230))
+        assertEquals(1 to false, AlertsWidget.layoutFor(150))
     }
 
     @Test
@@ -95,6 +102,14 @@ class WidgetScreenshotTest {
         setAlerts(emptyList())
         trips.addWidget(AlertsWidget.build(context, 150), 340, 150)
         save(trips, "widgets-viaje-y-avisos")
+
+        // De noche el papel se apaga y la franja amarilla sigue igual.
+        RuntimeEnvironment.setQualifiers("+night")
+        val night = homeScreen()
+        night.addWidget(SearchWidget.build(context, 340, 230), 340, 230)
+        night.addWidget(TripWidget.build(context, ArrivalAlarmService.state.value, 340, 150), 340, 150)
+        night.addWidget(AlertsWidget.build(context, 150), 340, 150)
+        save(night, "widgets-noche")
     }
 
     /** Una columna con el degradado de un fondo de pantalla, donde se ponen los widgets. */

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Una fila del letrero: solo la raya fina que la separa de la de arriba. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:gravity="top|fill_horizontal" android:height="1dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/widget_line" />
+        </shape>
+    </item>
+</layer-list>

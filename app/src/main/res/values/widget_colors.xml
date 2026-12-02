@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Los widgets son letreros de paradero: franja amarilla de Subo arriba y el
+  cuerpo de papel. De noche el papel se apaga y la franja sigue igual.
+-->
+<resources>
+    <color name="widget_paper">#FFFDF7</color>
+    <color name="widget_text">#1C1A14</color>
+    <color name="widget_muted">#6B6F78</color>
+    <color name="widget_line">#ECE7DA</color>
+    <color name="widget_pill">#1C1A14</color>
+    <color name="widget_on_pill">#FFFFFF</color>
+    <color name="widget_pill_accent">#FFC629</color>
+    <color name="widget_band_text">#1C1A14</color>
+    <color name="widget_band_muted">#5C4600</color>
+</resources>
