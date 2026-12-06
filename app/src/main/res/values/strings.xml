@@ -794,7 +794,7 @@
     <string name="premium_pay_choose_title">ELIGE TU PLAN</string>
     <string name="premium_mp_action">Pagar con Mercado Pago</string>
     <string name="premium_yape_code_action">Pagar con Yape</string>
-    <string name="premium_mp_note_yape">Con Yape pones tu celular y el código de aprobación de tu app de Yape. Premium se activa al momento.</string>
+    <string name="premium_mp_note_yape">Con tarjeta o con Yape (tu celular y el código de aprobación), aquí mismo sin salir de Subo. Premium se activa al momento.</string>
     <string name="premium_mp_opening">Abriendo Mercado Pago…</string>
     <string name="premium_mp_note">Con tarjeta, Yape o banca por internet. Al terminar, vuelve a la app: Premium se activa solo.</string>
     <string name="premium_mp_note_inline">Con tarjeta de crédito o débito, aquí mismo, sin salir de Subo. Premium se activa al momento.</string>
