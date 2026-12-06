@@ -70,7 +70,7 @@ class PremiumPayDialog : DialogFragment() {
             finish(PremiumCheckout.Outcome.CANCELLED)
             return
         }
-        startUrl = PremiumCheckout.payUrl(BuildConfig.WEB_URL, days, token)
+        startUrl = PremiumCheckout.payUrl(BuildConfig.WEB_URL, days, token, arguments?.getString(ARG_METHOD))
 
         // La barra no se mete bajo la de estado, y el teclado no tapa el formulario.
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { root, insets ->
@@ -182,12 +182,14 @@ class PremiumPayDialog : DialogFragment() {
     companion object {
         private const val TAG = "PremiumPayDialog"
         private const val ARG_DAYS = "days"
+        private const val ARG_METHOD = "method"
         const val REQUEST_KEY = "premium_pay"
         const val RESULT_OUTCOME = "outcome"
 
-        fun show(manager: FragmentManager, days: Int) {
+        /** [method]: `yape` abre directo el formulario de Yape; `null`, la tarjeta. */
+        fun show(manager: FragmentManager, days: Int, method: String? = null) {
             if (manager.findFragmentByTag(TAG) != null) return
-            PremiumPayDialog().apply { arguments = bundleOf(ARG_DAYS to days) }.show(manager, TAG)
+            PremiumPayDialog().apply { arguments = bundleOf(ARG_DAYS to days, ARG_METHOD to method) }.show(manager, TAG)
         }
 
         /** Lee el resultado que llega con [REQUEST_KEY]. */

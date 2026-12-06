@@ -124,6 +124,7 @@ class PremiumSheet : BottomSheetDialogFragment() {
         wentToCheckout = savedInstanceState?.getBoolean(STATE_CHECKOUT) ?: false
         binding.btnPremiumAction.setOnClickListener { onAction() }
         binding.btnMercadoPago.setOnClickListener { checkout() }
+        binding.btnYapeCode.setOnClickListener { checkout(PremiumCheckout.METHOD_YAPE) }
         binding.btnPremiumBack.setOnClickListener { dismiss() }
         // La voz y el aviso de llegada se ajustan en Ajustes, desde el perfil.
         binding.btnPremiumSettings.setOnClickListener {
@@ -272,8 +273,11 @@ class PremiumSheet : BottomSheetDialogFragment() {
         val pending = payment?.yapePending == true
         // Se paga aquí si hay sesión, no es ya Premium y hay QR o Mercado Pago.
         val paying = !active && session != null && payment?.canPay == true
-        val yape = paying && payment?.isOffered == true
         val mercadoPago = paying && payment?.mercadoPago == true
+        // Con el formulario integrado, Yape se paga con su código de aprobación sin
+        // salir de Subo; el QR con captura queda solo si no hay Mercado Pago.
+        val inline = mercadoPago && payment?.mpPublicKey != null
+        val yape = paying && payment?.isOffered == true && !inline
 
         binding.premiumActiveDot.isVisible = active
         // Con Premium activo, lo que queda es ajustarlo; sin él, el botón principal invita a tenerlo.
@@ -293,10 +297,10 @@ class PremiumSheet : BottomSheetDialogFragment() {
         binding.mercadoPagoSection.isVisible = mercadoPago
         binding.btnMercadoPago.isEnabled = !checkingOut && !uploading
         binding.btnMercadoPago.setText(if (checkingOut) R.string.premium_mp_opening else R.string.premium_mp_action)
-        // Con el formulario integrado se paga con tarjeta sin salir de la app.
-        binding.mercadoPagoNote.setText(
-            if (payment?.mpPublicKey != null) R.string.premium_mp_note_inline else R.string.premium_mp_note
-        )
+        binding.btnYapeCode.isVisible = inline
+        binding.btnYapeCode.isEnabled = !checkingOut && !uploading
+        // Con el formulario integrado se paga con tarjeta o Yape sin salir de la app.
+        binding.mercadoPagoNote.setText(if (inline) R.string.premium_mp_note_yape else R.string.premium_mp_note)
         // Con Mercado Pago arriba, Yape queda como la otra forma de pagar.
         binding.paymentTitle.setText(if (mercadoPago) R.string.premium_pay_choose_title else R.string.premium_pay_title)
         binding.yapeTitle.isVisible = mercadoPago
@@ -344,13 +348,13 @@ class PremiumSheet : BottomSheetDialogFragment() {
      * app. Si no, pide al servidor el enlace de pago y lo abre en el navegador:
      * al terminar, la persona llega a la web, que confirma el pago.
      */
-    private fun checkout() {
+    private fun checkout(method: String? = null) {
         val plan = selectedPlan() ?: payment?.plans?.firstOrNull() ?: return
         if (checkingOut) return
         if (payment?.mpPublicKey != null && AccountRepository.token != null) {
             problem = null
             render(AccountRepository.session.value)
-            PremiumPayDialog.show(childFragmentManager, plan.days)
+            PremiumPayDialog.show(childFragmentManager, plan.days, method)
             return
         }
         checkingOut = true

@@ -38,10 +38,14 @@ object PremiumCheckout {
      * La página de pago de [days] días. La sesión va tras `#`: esa parte de la
      * dirección no sale del teléfono, así que no llega a ningún servidor.
      */
-    fun payUrl(webUrl: String, days: Int, token: String): String {
+    fun payUrl(webUrl: String, days: Int, token: String, method: String? = null): String {
         val encoded = URLEncoder.encode(token, "UTF-8").replace("+", "%20")
-        return "${webUrl.trimEnd('/')}/pagar?app=1&dias=$days#t=$encoded"
+        val chosen = if (method == null) "" else "&metodo=${URLEncoder.encode(method, "UTF-8")}"
+        return "${webUrl.trimEnd('/')}/pagar?app=1&dias=$days$chosen#t=$encoded"
     }
+
+    /** Yape con su código de aprobación: la página abre directo ese formulario. */
+    const val METHOD_YAPE = "yape"
 
     fun navigation(url: String): Navigation {
         val scheme = url.substringBefore(':', "").lowercase()
