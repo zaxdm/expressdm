@@ -79,6 +79,18 @@ class PremiumSheet : BottomSheetDialogFragment() {
         val yapePending: Boolean get() = status == STATUS_PENDING && method != METHOD_MERCADOPAGO
     }
 
+    /** La semana de prueba y el código para invitar amigos (GET /api/premium/perks). */
+    private data class Perks(
+        val trialAvailable: Boolean,
+        val trialDays: Int,
+        val code: String,
+        val referralDays: Int,
+        val referralMax: Int,
+        val invited: Int,
+        val rewarded: Int,
+        val canEnterCode: Boolean
+    )
+
     private var _binding: SheetPremiumBinding? = null
     private val binding get() = _binding!!
 
@@ -86,6 +98,12 @@ class PremiumSheet : BottomSheetDialogFragment() {
     private var requested = false
 
     private var payment: Payment? = null
+
+    /** `null` sin sesión, o si el servidor no respondió: entonces no se enseña nada de esto. */
+    private var perks: Perks? = null
+
+    /** Se está pidiendo la prueba o mandando el código de un amigo. */
+    private var perksBusy = false
 
     /** Se está subiendo y revisando la captura. */
     private var uploading = false
@@ -126,6 +144,11 @@ class PremiumSheet : BottomSheetDialogFragment() {
         binding.btnMercadoPago.setOnClickListener { checkout() }
         binding.btnYapeCode.setOnClickListener { checkout(PremiumCheckout.METHOD_YAPE) }
         binding.btnPremiumBack.setOnClickListener { dismiss() }
+        binding.btnTrial.setOnClickListener { startTrial() }
+        binding.btnInviteShare.setOnClickListener { shareInvite() }
+        binding.btnInviteCopy.setOnClickListener { copyInvite() }
+        binding.btnFriendCode.setOnClickListener { enterFriendCode() }
+        binding.friendCode.setOnEditorActionListener { _, _, _ -> enterFriendCode(); true }
         // La voz y el aviso de llegada se ajustan en Ajustes, desde el perfil.
         binding.btnPremiumSettings.setOnClickListener {
             val nav = runCatching { findNavController() }.getOrNull()
@@ -148,6 +171,7 @@ class PremiumSheet : BottomSheetDialogFragment() {
             // Puede que lo acaben de activar: se pregunta al abrir.
             launch { AccountRepository.refresh() }
             launch { loadPayment() }
+            launch { loadPerks() }
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 AccountRepository.session.collect { render(it) }
             }
@@ -217,6 +241,105 @@ class PremiumSheet : BottomSheetDialogFragment() {
         }
     }
 
+    private suspend fun loadPerks() {
+        val token = AccountRepository.token ?: return
+        val result = ApiClient.get("/api/premium/perks", token)
+        perks = (result as? ApiResult.Success)?.data?.let { data ->
+            Perks(
+                trialAvailable = data.optBoolean("trialAvailable"),
+                trialDays = data.optInt("trialDays", 7),
+                code = data.optString("referralCode").trim(),
+                referralDays = data.optInt("referralDays", 7),
+                referralMax = data.optInt("referralMax", 10),
+                invited = data.optInt("invited"),
+                rewarded = data.optInt("rewarded"),
+                canEnterCode = data.optBoolean("canEnterCode")
+            )
+        }
+        render(AccountRepository.session.value)
+    }
+
+    /** El enlace de la web que guarda el código: quien se registra por él gana una semana, y quien invita también. */
+    private fun inviteLink(code: String): String = "${BuildConfig.WEB_URL.trimEnd('/')}/?invita=${Uri.encode(code)}"
+
+    private fun startTrial() = perksAction("/api/premium/trial", JSONObject(), R.string.premium_trial_done)
+
+    private fun enterFriendCode() {
+        val code = binding.friendCode.text?.toString()?.trim().orEmpty()
+        if (code.length < 4) return
+        perksAction("/api/premium/referral", JSONObject().put("code", code), R.string.premium_friend_done) {
+            binding.friendCode.setText("")
+        }
+    }
+
+    /** Pide la prueba o manda el código; si sale bien, la sesión trae ya el Premium nuevo. */
+    private fun perksAction(path: String, body: JSONObject, done: Int, onDone: () -> Unit = {}) {
+        if (perksBusy) return
+        perksBusy = true
+        render(AccountRepository.session.value)
+        viewLifecycleOwner.lifecycleScope.launch {
+            val result = ApiClient.post(path, body, AccountRepository.token)
+            perksBusy = false
+            if (_binding == null) return@launch
+            val context = requireContext().applicationContext
+            when (result) {
+                is ApiResult.Success -> {
+                    onDone()
+                    Toast.makeText(context, done, Toast.LENGTH_LONG).show()
+                    AccountRepository.refresh()
+                    loadPerks()
+                }
+                is ApiResult.Failure -> {
+                    // El servidor da el motivo listo para enseñar («Ese código no existe…»).
+                    val message = result.message?.takeIf { result.reason != ApiFailure.NETWORK }
+                        ?: getString(R.string.premium_perks_failed)
+                    Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                    render(AccountRepository.session.value)
+                }
+            }
+        }
+    }
+
+    /** Abre el menú de compartir de Android (WhatsApp y las demás) con el enlace y el código. */
+    private fun shareInvite() {
+        val code = perks?.code?.takeIf { it.isNotBlank() } ?: return
+        val text = getString(R.string.premium_invite_message, code, inviteLink(code))
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+        runCatching { startActivity(Intent.createChooser(send, getString(R.string.premium_invite_share))) }
+    }
+
+    private fun copyInvite() {
+        val code = perks?.code?.takeIf { it.isNotBlank() } ?: return
+        val clipboard = requireContext().getSystemService(android.content.ClipboardManager::class.java) ?: return
+        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Subo", inviteLink(code)))
+        // Android 13 y siguientes ya avisan solos al copiar.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            Toast.makeText(requireContext(), R.string.premium_invite_copied, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun renderPerks(session: Session?, active: Boolean) {
+        val binding = _binding ?: return
+        val perks = perks.takeIf { session != null }
+        binding.trialCard.isVisible = perks?.trialAvailable == true && !active
+        binding.trialTitle.text = getString(R.string.premium_trial_title, perks?.trialDays ?: 7)
+        binding.btnTrial.isEnabled = !perksBusy
+        binding.inviteCard.isVisible = perks != null && perks.code.isNotBlank()
+        if (perks == null) return
+        binding.inviteTitle.text = getString(R.string.premium_invite_title, perks.referralDays)
+        binding.inviteBody.text = getString(R.string.premium_invite_body, perks.referralDays, perks.referralMax)
+        binding.inviteCode.text = perks.code
+        binding.inviteCount.isVisible = perks.invited > 0
+        binding.inviteCount.text = resources.getQuantityString(
+            R.plurals.premium_invite_count,
+            perks.invited,
+            perks.invited,
+            perks.rewarded * perks.referralDays
+        )
+        binding.friendSection.isVisible = perks.canEnterCode
+        binding.btnFriendCode.isEnabled = !perksBusy
+    }
+
     private fun parsePayment(data: JSONObject): Payment {
         val plans = data.optJSONArray("plans")
         val mine = data.optJSONObject("mine")
@@ -280,6 +403,7 @@ class PremiumSheet : BottomSheetDialogFragment() {
         val yape = paying && payment?.isOffered == true && !mercadoPago
 
         binding.premiumActiveDot.isVisible = active
+        renderPerks(session, active)
         // Con Premium activo, lo que queda es ajustarlo; sin él, el botón principal invita a tenerlo.
         binding.btnPremiumSettings.isVisible = active
         binding.premiumStatus.text = when {

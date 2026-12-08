@@ -882,4 +882,24 @@
         <item quantity="one">%1$d alert within 3 km</item>
         <item quantity="other">%1$d alerts within 3 km</item>
     </plurals>
+    <!-- Premium without paying: the trial week and invited friends. -->
+    <string name="premium_trial_title">Try Premium free for %1$d days</string>
+    <string name="premium_trial_body">No card, nothing to pay. When it ends, your account goes back to free on its own.</string>
+    <string name="premium_trial_action">Try it free</string>
+    <string name="premium_trial_done">Done! You have a free week of Subo Premium.</string>
+    <string name="premium_invite_title">Invite friends and get %1$d days for each</string>
+    <string name="premium_invite_body">Your friend also gets %1$d days when they sign up with your link or code. Up to %2$d friends.</string>
+    <string name="premium_invite_share">Share</string>
+    <string name="premium_invite_copy">Copy link</string>
+    <string name="premium_invite_copied">Link copied. Paste it on WhatsApp or anywhere.</string>
+    <string name="premium_invite_message">Join me on Subo, the Trujillo bus app. Sign up with my link and we both get a week of Premium (code %1$s): %2$s</string>
+    <plurals name="premium_invite_count">
+        <item quantity="one">%1$d friend joined with your code · you earned %2$d days</item>
+        <item quantity="other">%1$d friends joined with your code · you earned %2$d days</item>
+    </plurals>
+    <string name="premium_friend_label">Did a friend invite you? Enter their code and you both get a week.</string>
+    <string name="premium_friend_hint">Code</string>
+    <string name="premium_friend_action">Use</string>
+    <string name="premium_friend_done">You and your friend got a week of Subo Premium!</string>
+    <string name="premium_perks_failed">That did not work. Check your connection and try again.</string>
 </resources>

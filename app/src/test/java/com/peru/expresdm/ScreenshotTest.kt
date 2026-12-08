@@ -548,6 +548,28 @@ class ScreenshotTest {
                     }
                     idle()
                     capture(activity, "35-premium-mercado-pago", premium)
+                    // La prueba gratis y las invitaciones también dependen del servidor.
+                    premium.findViewById<View>(R.id.trialCard).visibility = View.VISIBLE
+                    premium.findViewById<android.widget.TextView>(R.id.trialTitle).text = "Prueba Premium 7 días gratis"
+                    premium.findViewById<View>(R.id.inviteCard).visibility = View.VISIBLE
+                    premium.findViewById<View>(R.id.friendSection).visibility = View.VISIBLE
+                    premium.findViewById<android.widget.TextView>(R.id.inviteTitle).text =
+                        "Invita amigos y gana 7 días por cada uno"
+                    premium.findViewById<android.widget.TextView>(R.id.inviteBody).text =
+                        "Tu amigo también gana 7 días al crear su cuenta con tu enlace o tu código. Hasta 10 amigos."
+                    premium.findViewById<android.widget.TextView>(R.id.inviteCode).text = "7KQ2MX"
+                    premium.findViewById<android.widget.TextView>(R.id.inviteCount).apply {
+                        visibility = View.VISIBLE
+                        text = "2 amigos entraron con tu código · ganaste 14 días"
+                    }
+                    val trial = premium.findViewById<View>(R.id.trialCard)
+                    ((trial.parent as View).parent as? ViewGroup)?.scrollTo(0, 0)
+                    idle()
+                    capture(activity, "36-premium-prueba-gratis", premium)
+                    val invite = premium.findViewById<View>(R.id.inviteCard)
+                    ((invite.parent as View).parent as? ViewGroup)?.scrollTo(0, invite.top - 40)
+                    idle()
+                    capture(activity, "37-premium-invitar", premium)
                     ShadowDialog.getLatestDialog().dismiss()
                     keepSession(context, session)
                     idle()

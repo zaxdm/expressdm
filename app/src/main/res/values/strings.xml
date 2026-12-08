@@ -884,4 +884,24 @@
         <item quantity="one">%1$d aviso a menos de 3 km</item>
         <item quantity="other">%1$d avisos a menos de 3 km</item>
     </plurals>
+    <!-- Premium sin pagar: la semana de prueba y los amigos invitados. -->
+    <string name="premium_trial_title">Prueba Premium %1$d días gratis</string>
+    <string name="premium_trial_body">Sin tarjeta y sin pagar nada. Al terminar, tu cuenta vuelve a ser gratuita sola.</string>
+    <string name="premium_trial_action">Probar gratis</string>
+    <string name="premium_trial_done">¡Listo! Tienes una semana de Subo Premium gratis.</string>
+    <string name="premium_invite_title">Invita amigos y gana %1$d días por cada uno</string>
+    <string name="premium_invite_body">Tu amigo también gana %1$d días al crear su cuenta con tu enlace o tu código. Hasta %2$d amigos.</string>
+    <string name="premium_invite_share">Compartir</string>
+    <string name="premium_invite_copy">Copiar enlace</string>
+    <string name="premium_invite_copied">Enlace copiado. Pégalo en WhatsApp o donde quieras.</string>
+    <string name="premium_invite_message">Te invito a Subo, la app de los micros de Trujillo. Crea tu cuenta con mi enlace y ganamos una semana de Premium los dos (código %1$s): %2$s</string>
+    <plurals name="premium_invite_count">
+        <item quantity="one">%1$d amigo entró con tu código · ganaste %2$d días</item>
+        <item quantity="other">%1$d amigos entraron con tu código · ganaste %2$d días</item>
+    </plurals>
+    <string name="premium_friend_label">¿Te invitó un amigo? Escribe su código y ganan una semana los dos.</string>
+    <string name="premium_friend_hint">Código</string>
+    <string name="premium_friend_action">Usar</string>
+    <string name="premium_friend_done">¡Tú y tu amigo ganaron una semana de Subo Premium!</string>
+    <string name="premium_perks_failed">No se pudo hacer. Revisa tu conexión e inténtalo de nuevo.</string>
 </resources>

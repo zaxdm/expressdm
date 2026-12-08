@@ -110,6 +110,48 @@
             android:paddingEnd="20dp"
             android:paddingBottom="28dp">
 
+            <!-- La semana de prueba: solo si la cuenta nunca tuvo Premium. La enseña PremiumSheet. -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/trialCard"
+                style="@style/Widget.Expresdm.SettingsCard"
+                android:layout_marginTop="0dp"
+                android:layout_marginBottom="20dp"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:id="@+id/trialTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.Perfil.RowTitle"
+                        android:textStyle="bold"
+                        tools:text="Prueba Premium 7 días gratis" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/premium_trial_body"
+                        android:textAppearance="@style/TextAppearance.Perfil.Support"
+                        android:textSize="13sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnTrial"
+                        style="@style/Widget.Expresdm.ButtonPrimary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="@string/premium_trial_action"
+                        app:cornerRadius="14dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
             <TextView
                 style="@style/Widget.Expresdm.SettingsLabel"
                 android:layout_marginTop="0dp"
@@ -320,6 +362,144 @@
                 android:textAppearance="@style/TextAppearance.Perfil.Support"
                 android:textSize="12sp"
                 tools:text="Te escribiremos para activarlo en tu cuenta" />
+
+            <!-- Invitar amigos: tu código, compartirlo, y escribir el de quien te invitó. -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/inviteCard"
+                style="@style/Widget.Expresdm.SettingsCard"
+                android:layout_marginTop="18dp"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:id="@+id/inviteTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.Perfil.RowTitle"
+                        android:textStyle="bold"
+                        tools:text="Invita amigos y gana 7 días por cada uno" />
+
+                    <TextView
+                        android:id="@+id/inviteBody"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textAppearance="@style/TextAppearance.Perfil.Support"
+                        android:textSize="13sp"
+                        tools:text="Tu amigo también gana 7 días. Hasta 10 amigos." />
+
+                    <TextView
+                        android:id="@+id/inviteCode"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_invite_code"
+                        android:letterSpacing="0.2"
+                        android:paddingStart="18dp"
+                        android:paddingTop="8dp"
+                        android:paddingEnd="18dp"
+                        android:paddingBottom="8dp"
+                        android:textAppearance="@style/TextAppearance.Perfil.RowTitle"
+                        android:textIsSelectable="true"
+                        android:textSize="22sp"
+                        android:textStyle="bold"
+                        tools:text="7KQ2MX" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnInviteShare"
+                            style="@style/Widget.Expresdm.ButtonPrimary"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="8dp"
+                            android:layout_weight="1"
+                            android:text="@string/premium_invite_share"
+                            app:cornerRadius="14dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnInviteCopy"
+                            style="@style/Widget.Perfil.ButtonOutline"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/premium_invite_copy" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/inviteCount"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:gravity="center"
+                        android:textAppearance="@style/TextAppearance.Perfil.Support"
+                        android:textSize="12sp"
+                        android:visibility="gone"
+                        tools:text="2 amigos entraron con tu código · ganaste 14 días"
+                        tools:visibility="visible" />
+
+                    <LinearLayout
+                        android:id="@+id/friendSection"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:orientation="vertical"
+                        android:visibility="gone"
+                        tools:visibility="visible">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/premium_friend_label"
+                            android:textAppearance="@style/TextAppearance.Perfil.Support"
+                            android:textSize="13sp" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.textfield.TextInputLayout
+                                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="8dp"
+                                android:layout_weight="1"
+                                android:hint="@string/premium_friend_hint">
+
+                                <com.google.android.material.textfield.TextInputEditText
+                                    android:id="@+id/friendCode"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:imeOptions="actionDone"
+                                    android:inputType="textCapCharacters|textNoSuggestions"
+                                    android:maxLength="16"
+                                    android:maxLines="1" />
+                            </com.google.android.material.textfield.TextInputLayout>
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnFriendCode"
+                                style="@style/Widget.Perfil.ButtonOutline"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/premium_friend_action" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnPremiumSettings"
