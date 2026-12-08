@@ -100,6 +100,22 @@
                     android:pathPrefix="/ruta/"
                     android:scheme="https" />
             </intent-filter>
+
+            <!--
+              El enlace para invitar a un amigo (https://…/invita/<código>), desde
+              cualquiera de las dos direcciones de la web: con la app instalada se
+              abre aquí y el código se apunta al entrar con la cuenta. Las dos
+              publican el mismo assetlinks.json.
+            -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="${webHost}" />
+                <data android:host="subo-fvz.onrender.com" />
+                <data android:pathPrefix="/invita/" />
+            </intent-filter>
         </activity>
 
         <!--

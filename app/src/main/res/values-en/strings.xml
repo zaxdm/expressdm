@@ -902,4 +902,6 @@
     <string name="premium_friend_action">Use</string>
     <string name="premium_friend_done">You and your friend got a week of Subo Premium!</string>
     <string name="premium_perks_failed">That did not work. Check your connection and try again.</string>
+    <string name="invite_sign_in">Sign in or create your account to get your free week of Premium.</string>
+    <string name="invite_not_valid">That invite code could not be used on this account.</string>
 </resources>

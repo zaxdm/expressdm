@@ -31,4 +31,20 @@ class SharedLinkTest {
         assertNull(SharedLink.routeIdOf(Uri.parse("https://subo.pe/privacidad/california")))
         assertNull(SharedLink.routeIdOf(Uri.parse("https://subo.pe/ruta/california/extra")))
     }
+
+    @Test
+    fun `el enlace de invitacion se lee de vuelta, en mayusculas`() {
+        val link = SharedLink.forInvite("7KQ2MX", "https://subo.pe/")
+        assertEquals("https://subo.pe/invita/7KQ2MX", link)
+        assertEquals("7KQ2MX", SharedLink.inviteCodeOf(Uri.parse(link)))
+        assertEquals("AB23CD", SharedLink.inviteCodeOf(Uri.parse("https://subo-fvz.onrender.com/invita/ab23cd")))
+    }
+
+    @Test
+    fun `un enlace raro no es una invitacion`() {
+        assertNull(SharedLink.inviteCodeOf(Uri.parse("https://subo.pe/invita/")))
+        assertNull(SharedLink.inviteCodeOf(Uri.parse("https://subo.pe/invita/a%20b")))
+        assertNull(SharedLink.inviteCodeOf(Uri.parse("https://subo.pe/invita/ABC")))
+        assertNull(SharedLink.inviteCodeOf(Uri.parse("https://subo.pe/ruta/7KQ2MX")))
+    }
 }

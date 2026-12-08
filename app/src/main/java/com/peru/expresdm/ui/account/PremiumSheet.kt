@@ -259,8 +259,8 @@ class PremiumSheet : BottomSheetDialogFragment() {
         render(AccountRepository.session.value)
     }
 
-    /** El enlace de la web que guarda el código: quien se registra por él gana una semana, y quien invita también. */
-    private fun inviteLink(code: String): String = "${BuildConfig.WEB_URL.trimEnd('/')}/?invita=${Uri.encode(code)}"
+    /** El enlace para invitar: abre la app si la tiene instalada, o la web; los dos ganan una semana. */
+    private fun inviteLink(code: String): String = com.peru.expresdm.data.SharedLink.forInvite(code)
 
     private fun startTrial() = perksAction("/api/premium/trial", JSONObject(), R.string.premium_trial_done)
 

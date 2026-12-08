@@ -904,4 +904,6 @@
     <string name="premium_friend_action">Usar</string>
     <string name="premium_friend_done">¡Tú y tu amigo ganaron una semana de Subo Premium!</string>
     <string name="premium_perks_failed">No se pudo hacer. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="invite_sign_in">Entra o crea tu cuenta para recibir tu semana de Premium gratis.</string>
+    <string name="invite_not_valid">Ese código de invitación no se pudo usar en esta cuenta.</string>
 </resources>

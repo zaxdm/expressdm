@@ -20,6 +20,7 @@ import com.peru.expresdm.data.Premium
 import com.peru.expresdm.data.RouteRepository
 import com.peru.expresdm.data.SavedRoutes
 import com.peru.expresdm.data.SharedLink
+import com.peru.expresdm.data.PendingInvite
 import com.peru.expresdm.data.net.AccountRepository
 import com.peru.expresdm.databinding.ActivityMainBinding
 import com.peru.expresdm.tracking.ArrivalAlarmService
@@ -82,6 +83,7 @@ class MainActivity : AppCompatActivity() {
 
         // Al girar la pantalla el enlace ya se atendió: la ficha sigue abierta.
         if (savedInstanceState == null) openSharedRoute(intent)
+        if (savedInstanceState == null) openInvite(intent)
         if (savedInstanceState == null) openPremium(intent)
         if (savedInstanceState == null) openFromWidget(intent)
 
@@ -113,6 +115,12 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        // Con una invitación guardada, al haber sesión se apunta el código del amigo.
+        lifecycleScope.launch {
+            AccountRepository.session.map { it?.token }.distinctUntilChanged()
+                .collect { claimInvite() }
+        }
+
         // Y sabe qué rutas tiene guardadas, para avisarle si cambian.
         lifecycleScope.launch {
             SavedRoutes.get(this@MainActivity).ids.drop(1)
@@ -123,6 +131,7 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         openSharedRoute(intent)
+        openInvite(intent)
         openPremium(intent)
         openFromWidget(intent)
         if (intent.getBooleanExtra(UpdateWatchWorker.EXTRA_OFFER_UPDATE, false)) offerUpdate(asked = true)
@@ -173,6 +182,46 @@ class MainActivity : AppCompatActivity() {
         if (action != Widgets.ACTION_VOICE) closeAssistant()
         showMap()
         navHost.childFragmentManager.setFragmentResult(REQUEST_FROM_WIDGET, request)
+    }
+
+    /**
+     * La app se abrió desde el enlace de invitación de un amigo (`/invita/<código>`):
+     * se guarda el código. Con sesión se apunta ya; sin ella, se ofrece entrar o
+     * crear la cuenta, y se apunta al hacerlo.
+     */
+    /** Ya se está mandando el código: abrir el enlace y entrar a la vez no lo mandan dos veces. */
+    private var claimingInvite = false
+
+    private fun openInvite(intent: Intent?) {
+        val code = SharedLink.inviteCodeOf(intent?.data) ?: return
+        PendingInvite.save(this, code)
+        if (AccountRepository.session.value == null) {
+            Toast.makeText(this, R.string.invite_sign_in, Toast.LENGTH_LONG).show()
+            com.peru.expresdm.ui.account.AccountSheet.show(supportFragmentManager)
+        } else {
+            lifecycleScope.launch { claimInvite() }
+        }
+    }
+
+    /** Manda el código del amigo guardado, si hay sesión y código. Los administradores no participan. */
+    private suspend fun claimInvite() {
+        val session = AccountRepository.session.value ?: return
+        if (session.isAdmin || claimingInvite || !PendingInvite.has(this)) return
+        claimingInvite = true
+        val claimed = try {
+            PendingInvite.claim(this, session.token)
+        } finally {
+            claimingInvite = false
+        }
+        val message = when (claimed) {
+            true -> {
+                AccountRepository.refresh()
+                R.string.premium_friend_done
+            }
+            false -> R.string.invite_not_valid
+            null -> return
+        }
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
 
     /** Si la app se abrió desde un enlace compartido, enseña la ficha de ese micro. */
